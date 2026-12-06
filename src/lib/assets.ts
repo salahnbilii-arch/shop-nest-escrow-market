@@ -120,7 +120,9 @@ import asset140 from "@/assets/luxtrade-original.png.asset.json";
 import asset141 from "@/assets/zenix-original.png.asset.json";
 import asset142 from "@/assets/gift-art-original.png.asset.json";
 import asset143 from "@/assets/logo-v.png.asset.json";
+import wordmarkAsset from "@/assets/muvasy-wordmark.png.asset.json";
 export const assets = {
+  "wordmark": wordmarkAsset.url,
   "admin-09-unlock": asset0.url,
   "admin-07-key": asset1.url,
   "admin-13-bell": asset2.url,

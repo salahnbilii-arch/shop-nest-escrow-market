@@ -215,7 +215,7 @@ export function ProfileScreen({ username }: { username: string }) {
     <div className={`theme-${custom.data?.theme ?? "Emerald"}`}>
       <div className="profile-banner">
         <img src={asset("hero")} alt="Emerald Muvasy shop backdrop" />
-        <span className="wordmark">muvasy</span>
+        <span className="wordmark"><img src={asset("wordmark")} alt="muvasy" /></span>
       </div>
       <div className="profile-top">
         <Avatar name={profile.avatar_key} />

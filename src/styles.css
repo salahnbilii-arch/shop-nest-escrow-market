@@ -158,6 +158,14 @@ label {
   font-weight: 800;
   line-height: 1;
 }
+.wordmark img,
+.profile-banner .wordmark img {
+  display: block;
+  width: 4.6em;
+  height: 1em;
+  object-fit: contain;
+  opacity: 1;
+}
 .brand {
   display: flex;
   align-items: center;

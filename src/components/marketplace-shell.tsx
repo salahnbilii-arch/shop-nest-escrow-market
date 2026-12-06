@@ -34,7 +34,7 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
       <header className="topbar">
         <Link to="/" className="brand" aria-label="Muvasy home">
           <img className="brand-mark" src={asset("v-mark")} alt="" />
-          <span className="wordmark">muvasy</span>
+          <span className="wordmark"><img src={asset("wordmark")} alt="muvasy" /></span>
         </Link>
         <form
           className="search-field"
@@ -117,8 +117,8 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
         <main className="main-content">
           {children}
           <footer className="footer">
-            <Link to="/" className="wordmark">
-              muvasy
+            <Link to="/" className="wordmark" aria-label="Muvasy home">
+              <img src={asset("wordmark")} alt="muvasy" />
             </Link>
             <Link to="/about">About</Link>
             <Link to="/terms">Terms</Link>
