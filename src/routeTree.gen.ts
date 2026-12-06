@@ -27,6 +27,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
 import { Route as ListingIdRouteImport } from './routes/listing.$id'
+import { Route as ApiPublicListingImageIdRouteImport } from './routes/api.public.listing-image.$id'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -118,6 +120,17 @@ const ListingIdRoute = ListingIdRouteImport.update({
   path: '/listing/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicListingImageIdRoute = ApiPublicListingImageIdRouteImport.update({
+  id: '/api/public/listing-image/$id',
+  path: '/api/public/listing-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -138,6 +151,8 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -158,6 +173,8 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,6 +196,8 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -201,6 +220,8 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/api/public/listing-image/$id'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -221,6 +242,8 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/api/public/listing-image/$id'
+    | '/api/workflows/$workflowId/steps'
   id:
     | '__root__'
     | '/'
@@ -241,6 +264,8 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/api/public/listing-image/$id'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -262,6 +287,8 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   ChatIdRoute: typeof ChatIdRoute
   ListingIdRoute: typeof ListingIdRoute
+  ApiPublicListingImageIdRoute: typeof ApiPublicListingImageIdRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -392,6 +419,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/listing-image/$id': {
+      id: '/api/public/listing-image/$id'
+      path: '/api/public/listing-image/$id'
+      fullPath: '/api/public/listing-image/$id'
+      preLoaderRoute: typeof ApiPublicListingImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -414,6 +455,8 @@ const rootRouteChildren: RootRouteChildren = {
   WalletRoute: WalletRoute,
   ChatIdRoute: ChatIdRoute,
   ListingIdRoute: ListingIdRoute,
+  ApiPublicListingImageIdRoute: ApiPublicListingImageIdRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

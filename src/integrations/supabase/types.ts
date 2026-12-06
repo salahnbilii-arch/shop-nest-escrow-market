@@ -74,6 +74,34 @@ export type Database = {
           },
         ]
       }
+      community_rewards: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          id: string
+          kind: string
+          period: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          id?: string
+          kind: string
+          period: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          period?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       creator_codes: {
         Row: {
           code: string
@@ -254,6 +282,7 @@ export type Database = {
         Row: {
           account_id: string
           amount_cents: number
+          available_at: string
           created_at: string
           description: string
           id: string
@@ -263,6 +292,7 @@ export type Database = {
         Insert: {
           account_id: string
           amount_cents: number
+          available_at?: string
           created_at?: string
           description: string
           id?: string
@@ -271,6 +301,7 @@ export type Database = {
         Update: {
           account_id?: string
           amount_cents?: number
+          available_at?: string
           created_at?: string
           description?: string
           id?: string
@@ -370,6 +401,7 @@ export type Database = {
       }
       messages: {
         Row: {
+          attachment_path: string | null
           body: string
           created_at: string
           id: string
@@ -378,6 +410,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachment_path?: string | null
           body: string
           created_at?: string
           id?: string
@@ -385,6 +418,7 @@ export type Database = {
           sender_id: string
         }
         Update: {
+          attachment_path?: string | null
           body?: string
           created_at?: string
           id?: string
@@ -591,7 +625,9 @@ export type Database = {
           following_count: number
           id: string
           rating: number
+          referred_by: string | null
           sales_count: number
+          social_links: NonNullable<Json>
           username: string
           verified: boolean
         }
@@ -606,7 +642,9 @@ export type Database = {
           following_count?: number
           id?: string
           rating?: number
+          referred_by?: string | null
           sales_count?: number
+          social_links?: NonNullable<Json>
           username: string
           verified?: boolean
         }
@@ -620,7 +658,9 @@ export type Database = {
           following_count?: number
           id?: string
           rating?: number
+          referred_by?: string | null
           sales_count?: number
+          social_links?: NonNullable<Json>
           username?: string
           verified?: boolean
         }
@@ -632,7 +672,9 @@ export type Database = {
           buyer_id: string
           created_at: string
           id: string
+          listing_id: string | null
           order_id: string
+          seller_id: string | null
           stars: number
         }
         ComputedFields: never
@@ -641,7 +683,9 @@ export type Database = {
           buyer_id: string
           created_at?: string
           id?: string
+          listing_id?: string | null
           order_id: string
+          seller_id?: string | null
           stars: number
         }
         Update: {
@@ -649,10 +693,19 @@ export type Database = {
           buyer_id?: string
           created_at?: string
           id?: string
+          listing_id?: string | null
           order_id?: string
+          seller_id?: string | null
           stars?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "reviews_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "reviews_order_id_fkey"
             columns: ["order_id"]
@@ -664,6 +717,7 @@ export type Database = {
       }
       shop_customizations: {
         Row: {
+          backdrop: string
           badge: string
           extras: string[]
           frame: string
@@ -673,6 +727,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          backdrop?: string
           badge?: string
           extras?: string[]
           frame?: string
@@ -681,6 +736,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          backdrop?: string
           badge?: string
           extras?: string[]
           frame?: string
@@ -711,7 +767,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_creator_code: { Args: { creator_code: string }; Returns: undefined }
+      attach_dispute_proof: {
+        Args: { proof_path: string; target_order: string }
+        Returns: undefined
+      }
+      award_community_rewards: { Args: { kind: string }; Returns: number }
+      creator_withdraw: { Args: { cents: number; key: string }; Returns: Json }
       demo_checkout: { Args: { key: string }; Returns: Json }
+      enroll_creator: { Args: Record<PropertyKey, never>; Returns: string }
+      flag_user: {
+        Args: { flagged: boolean; target_user: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -723,10 +791,27 @@ export type Database = {
         Args: { action: string; order_id: string; reason?: string }
         Returns: Json
       }
+      process_order_deadline: { Args: { target_order: string }; Returns: Json }
+      resolve_dispute: {
+        Args: { action: string; target_order: string; written_decision: string }
+        Returns: undefined
+      }
+      save_social_links: { Args: { links: Json }; Returns: undefined }
+      seller_badges: { Args: { target_seller: string }; Returns: Json }
+      settle_escrow: {
+        Args: {
+          description: string
+          refund_amount: number
+          seller_amount: number
+          target_order: string
+        }
+        Returns: undefined
+      }
       wallet_action: {
         Args: { action: string; cents: number; key: string }
         Returns: Json
       }
+      wallet_balances: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "creator" | "user"

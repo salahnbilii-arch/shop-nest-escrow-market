@@ -85,10 +85,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Muvasy — Safe game item trading" },
-      { name: "description", content: "Trade original game items with escrow protection on Muvasy." },
+      {
+        name: "description",
+        content: "Trade original game items with escrow protection on Muvasy.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Muvasy — Safe game item trading" },
-      { property: "og:description", content: "Trade original game items with escrow protection on Muvasy." },
+      {
+        property: "og:description",
+        content: "Trade original game items with escrow protection on Muvasy.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -126,7 +132,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MarketplaceProvider><MarketplaceShell><Outlet /></MarketplaceShell><Toaster /></MarketplaceProvider>
+      <MarketplaceProvider>
+        <MarketplaceShell>
+          <Outlet />
+        </MarketplaceShell>
+        <Toaster />
+      </MarketplaceProvider>
     </QueryClientProvider>
   );
 }

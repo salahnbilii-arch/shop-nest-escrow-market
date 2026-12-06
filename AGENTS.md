@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,13 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Marketplace architecture
+
+- Keep public marketplace data in the shared query and money actions in transaction-safe database functions; one source prevents divergent counts and client-written balances.
+- Keep visual tokens in the global stylesheet and uploaded imagery behind the typed asset map; screens share the supplied visual identity.
+- Start one escrow deadline workflow per checked-out order in the authenticated checkout handler; deadlines must survive closed browser tabs.
+- Read wallet totals from the protected aggregate function rather than summing paginated history; history limits must not change balances.
+- Store seller-uploaded images in private storage and serve only publicly referenced listing images through a read-only media endpoint; unlisted files must remain private.

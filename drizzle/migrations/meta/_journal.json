@@ -8,6 +8,76 @@
       "when": 1796556111854,
       "tag": "0000_muvasy_marketplace_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796556635512,
+      "tag": "0001_escrow_deadline_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796556855332,
+      "tag": "0002_ledger_guards_and_dispute_resolution",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796556920098,
+      "tag": "0003_listing_image_storage_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796557024330,
+      "tag": "0004_ledger_guard_full_transaction_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796557079447,
+      "tag": "0005_community_reward_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796557146673,
+      "tag": "0006_public_reviews_and_activity_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796557436270,
+      "tag": "0007_offer_expiry_and_flagged_write_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796557464957,
+      "tag": "0008_private_order_image_proofs",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796557499559,
+      "tag": "0009_proof_attachment_ownership_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796557548913,
+      "tag": "0010_saved_shop_backdrops_and_social_links",
+      "breakpoints": true
     }
   ]
 }
