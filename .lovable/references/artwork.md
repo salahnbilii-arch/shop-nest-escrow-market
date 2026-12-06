@@ -18,4 +18,10 @@ The following uploads are full-screen design references, not standalone artwork.
 | file_000000004b5c81f4914087d4f5c3861f.png | Wallet |
 | file_00000000a5f081f4853763697f66bc61-2.png | Orders, repeated reference |
 
-Source files are in the project's read-only chat uploads. These provide eight additional unique screen layouts and a repeated Orders reference. They do not supply an uncut social icon pack or separate theme backgrounds, seasonal ornaments, frames or item gallery images. Screenshot values do not override existing marketplace money and permission rules.
+Source files are in the project's read-only chat uploads. These provide eight additional unique screen layouts and a repeated Orders reference. They do not supply separate theme backgrounds, seasonal ornaments, frames or item gallery images. Screenshot values do not override existing marketplace money and permission rules.
+
+## Full social sheet follow-up
+
+`file_00000000615081f4ad207eb0934869c1.png` supplies the complete 6-column by 5-row social icon sheet. All 30 original tiles were sliced in reading order into 256px transparent canvases, retaining the glossy artwork and complete tile border. Only the exterior checkerboard was masked out; no icon was redrawn. The shared asset map now uses the `uncut-social-*.png.asset.json` pointers. The previous pointers remain available for earlier versions.
+
+The accompanying `-2` logo and eight screen uploads repeat the logo and references already listed above; they do not add standalone background or seasonal art.
