@@ -20,47 +20,7 @@
     ],
     "type": "object"
   },
-  "triggers": [
-    {
-      "id": "daily-gift-rain",
-      "schedule": {
-        "cadence": {
-          "daily": {
-            "hours": [
-              23
-            ]
-          }
-        },
-        "timeZone": "UTC",
-        "enabled": true,
-        "overlapPolicy": "skip",
-        "input": {
-          "kind": "gift_rain"
-        }
-      }
-    },
-    {
-      "id": "weekly-community-draw",
-      "schedule": {
-        "cadence": {
-          "weekly": {
-            "days": [
-              "WORKFLOW_MANIFEST_WEEKDAY_V1_SUNDAY"
-            ],
-            "hours": [
-              23
-            ]
-          }
-        },
-        "timeZone": "UTC",
-        "enabled": true,
-        "overlapPolicy": "skip",
-        "input": {
-          "kind": "weekly_draw"
-        }
-      }
-    }
-  ],
+  "triggers": [],
   "graph": {
     "source": "inferred",
     "scope": "handler",
@@ -84,6 +44,6 @@
     "edges": [],
     "diagnostics": []
   },
-  "current": true,
+  "current": false,
   "routePath": "/api/workflows"
 }
