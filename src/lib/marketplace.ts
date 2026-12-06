@@ -20,6 +20,13 @@ export function compact(n: number) {
 export function sellerFee(cents: number) {
   return Math.round(cents * 0.1);
 }
+export function normalizeSellPrice(value: string) {
+  if (!value || !Number.isFinite(Number(value))) return value;
+  const decimals = value.split(".")[1];
+  return decimals && decimals.length > 2
+    ? (Math.round((Number(value) + Number.EPSILON) * 100) / 100).toFixed(2)
+    : value;
+}
 export function transferTax(cents: number) {
   return Math.ceil(cents * 0.1);
 }

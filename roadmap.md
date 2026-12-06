@@ -1,5 +1,13 @@
 # Muvasy roadmap
 
+## Five remaining corrections
+- [ ] Production Lovable badge removal — platform setting refused: editor role on Pro or higher required
+- [x] Round sell-price input at its source to two decimal places
+- [x] Add /messages, /creator-dashboard and signed-in /shop redirects
+- [x] Remove square backgrounds from all five badge/verified assets
+- [x] Remove Instant delivery claims while only demo history exists
+- [x] Verified raw float rounds to 99.99; signed-in shop and both aliases redirect; all five icons load transparently; six ClipQueen listings have no unsupported claims; production badge remains visible and removal is refused
+
 - [x] Design system, uploaded asset map, app shell and all requested page routes
 - [x] Cloud schema, auth, ledger guards and manual escrow/dispute actions
 - [x] Core marketplace, listing upload, cart, orders, wallet, chat and proof attachments

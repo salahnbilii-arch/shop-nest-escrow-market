@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { sellerFee, transferTax, validOffer, rewardPeriod } from "@/lib/marketplace";
+import { sellerFee, transferTax, validOffer, rewardPeriod, normalizeSellPrice } from "@/lib/marketplace";
 describe("Muvasy money rules", () => {
+  it("rounds the raw sell price 99.98999786376952 to exactly 99.99 at input", () => {
+    expect(normalizeSellPrice("99.98999786376952")).toBe("99.99");
+    expect(normalizeSellPrice("12.345")).toBe("12.35");
+    expect(normalizeSellPrice("")).toBe("");
+    expect(normalizeSellPrice("12.")).toBe("12.");
+  });
   it("charges sellers a 10% commission", () => expect(sellerFee(9999)).toBe(1000));
   it("shows a $99.99 seller payout of $89.99 after the same rounded fee", () => {
     expect(9999 - sellerFee(9999)).toBe(8999);

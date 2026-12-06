@@ -51,12 +51,6 @@ export function SellerBadges({ sellerId }: { sellerId: string }) {
   });
   return (
     <div className="flex flex-wrap gap-2 mt-3">
-      {badges.data?.instant && (
-        <span className="status-pill">
-          <Icon name="marketplace-22-fast-delivery-rocket" />
-          Instant delivery
-        </span>
-      )}
       {badges.data?.trusted && (
         <span className="status-pill">
           <Icon name="admin-03-shield-check" />

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Star, Trash2, Info, Plus, Check, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import {
   Section,
 } from "@/components/marketplace-ui";
 import { useMarket } from "@/components/marketplace-provider";
-import { marketplaceQuery, money, sellerFee, validOffer, transferTax } from "@/lib/marketplace";
+import { marketplaceQuery, money, sellerFee, validOffer, transferTax, normalizeSellPrice } from "@/lib/marketplace";
 import { asset } from "@/lib/assets";
 import { listingImage } from "@/lib/listing-image";
 import { supabase } from "@/integrations/supabase/client";
@@ -168,15 +168,6 @@ export function SellScreen() {
   const { data } = useSuspenseQuery(marketplaceQuery);
   const { requireUser, run, user } = useMarket();
   const navigate = useNavigate();
-  const deliveryBadges = useQuery({
-    queryKey: ["badges", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("seller_badges", { target_seller: user?.id ?? "" });
-      if (error) throw error;
-      return data as { instant: boolean; trusted: boolean };
-    },
-  });
   const [game, setGame] = useState("pet-sim");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -355,7 +346,12 @@ export function SellScreen() {
               max="10000"
               step="0.01"
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              onChange={(e) => setPrice(normalizeSellPrice(e.target.value))}
+              onBlur={() => {
+                if (price && Number.isFinite(Number(price))) {
+                  setPrice((Math.round((Number(price) + Number.EPSILON) * 100) / 100).toFixed(2));
+                }
+              }}
             />
           </div>
           <div className="form-field">
@@ -385,20 +381,6 @@ export function SellScreen() {
             <b className="text-primary money">{money(cents - sellerFee(cents))}</b>
           </div>
         </Panel>
-        {deliveryBadges.data?.instant && (
-          <Panel>
-            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-              <Icon name="marketplace-22-fast-delivery-rocket" />
-              <div>
-                <b>Instant delivery</b>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Earned from your last 10 completed deliveries averaging under 30 minutes
-                </p>
-              </div>
-              <Info size={16} className="text-muted-foreground" />
-            </div>
-          </Panel>
-        )}
         <Panel>
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
             <Icon name="marketplace-19-handshake" />

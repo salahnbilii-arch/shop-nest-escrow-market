@@ -38,3 +38,4 @@ use the editor.
 - Start one escrow deadline workflow per checked-out order in the authenticated checkout handler; deadlines must survive closed browser tabs.
 - Read wallet totals from the protected aggregate function rather than summing paginated history; history limits must not change balances.
 - Store seller-uploaded images in private storage and serve only publicly referenced listing images through a read-only media endpoint; unlisted files must remain private.
+- Resolve the legacy shop alias after browser authentication using the current profile username; SSR has no browser session.

@@ -19,6 +19,7 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CreatorRouteImport } from './routes/creator'
+import { Route as CreatorDashboardRouteImport } from './routes/creator-dashboard'
 import { Route as CreatorsRouteImport } from './routes/creators'
 import { Route as CustomiseRouteImport } from './routes/customise'
 import { Route as CustomizeRouteImport } from './routes/customize'
@@ -28,9 +29,11 @@ import { Route as FeedRouteImport } from './routes/feed'
 import { Route as GiftRainRouteImport } from './routes/gift-rain'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as SellRouteImport } from './routes/sell'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ValuesRouteImport } from './routes/values'
 import { Route as WalletRouteImport } from './routes/wallet'
@@ -90,6 +93,11 @@ const CreatorRoute = CreatorRouteImport.update({
   path: '/creator',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreatorDashboardRoute = CreatorDashboardRouteImport.update({
+  id: '/creator-dashboard',
+  path: '/creator-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CreatorsRoute = CreatorsRouteImport.update({
   id: '/creators',
   path: '/creators',
@@ -135,6 +143,11 @@ const LeaderboardRoute = LeaderboardRouteImport.update({
   path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -148,6 +161,11 @@ const OrdersRoute = OrdersRouteImport.update({
 const SellRoute = SellRouteImport.update({
   id: '/sell',
   path: '/sell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -203,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof ChatRouteWithChildren
   '/checkout': typeof CheckoutRoute
   '/creator': typeof CreatorRoute
+  '/creator-dashboard': typeof CreatorDashboardRoute
   '/creators': typeof CreatorsRoute
   '/customise': typeof CustomiseRoute
   '/customize': typeof CustomizeRoute
@@ -212,9 +231,11 @@ export interface FileRoutesByFullPath {
   '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
   '/sell': typeof SellRoute
+  '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/values': typeof ValuesRoute
   '/wallet': typeof WalletRoute
@@ -234,6 +255,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/creator': typeof CreatorRoute
+  '/creator-dashboard': typeof CreatorDashboardRoute
   '/creators': typeof CreatorsRoute
   '/customise': typeof CustomiseRoute
   '/customize': typeof CustomizeRoute
@@ -243,9 +265,11 @@ export interface FileRoutesByTo {
   '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
   '/sell': typeof SellRoute
+  '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/values': typeof ValuesRoute
   '/wallet': typeof WalletRoute
@@ -267,6 +291,7 @@ export interface FileRoutesById {
   '/chat': typeof ChatRouteWithChildren
   '/checkout': typeof CheckoutRoute
   '/creator': typeof CreatorRoute
+  '/creator-dashboard': typeof CreatorDashboardRoute
   '/creators': typeof CreatorsRoute
   '/customise': typeof CustomiseRoute
   '/customize': typeof CustomizeRoute
@@ -276,9 +301,11 @@ export interface FileRoutesById {
   '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
   '/sell': typeof SellRoute
+  '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/values': typeof ValuesRoute
   '/wallet': typeof WalletRoute
@@ -301,6 +328,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/checkout'
     | '/creator'
+    | '/creator-dashboard'
     | '/creators'
     | '/customise'
     | '/customize'
@@ -310,9 +338,11 @@ export interface FileRouteTypes {
     | '/gift-rain'
     | '/help'
     | '/leaderboard'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/sell'
+    | '/shop'
     | '/terms'
     | '/values'
     | '/wallet'
@@ -332,6 +362,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/creator'
+    | '/creator-dashboard'
     | '/creators'
     | '/customise'
     | '/customize'
@@ -341,9 +372,11 @@ export interface FileRouteTypes {
     | '/gift-rain'
     | '/help'
     | '/leaderboard'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/sell'
+    | '/shop'
     | '/terms'
     | '/values'
     | '/wallet'
@@ -364,6 +397,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/checkout'
     | '/creator'
+    | '/creator-dashboard'
     | '/creators'
     | '/customise'
     | '/customize'
@@ -373,9 +407,11 @@ export interface FileRouteTypes {
     | '/gift-rain'
     | '/help'
     | '/leaderboard'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/sell'
+    | '/shop'
     | '/terms'
     | '/values'
     | '/wallet'
@@ -397,6 +433,7 @@ export interface RootRouteChildren {
   ChatRoute: typeof ChatRouteWithChildren
   CheckoutRoute: typeof CheckoutRoute
   CreatorRoute: typeof CreatorRoute
+  CreatorDashboardRoute: typeof CreatorDashboardRoute
   CreatorsRoute: typeof CreatorsRoute
   CustomiseRoute: typeof CustomiseRoute
   CustomizeRoute: typeof CustomizeRoute
@@ -406,9 +443,11 @@ export interface RootRouteChildren {
   GiftRainRoute: typeof GiftRainRoute
   HelpRoute: typeof HelpRoute
   LeaderboardRoute: typeof LeaderboardRoute
+  MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRoute
   OrdersRoute: typeof OrdersRoute
   SellRoute: typeof SellRoute
+  ShopRoute: typeof ShopRoute
   TermsRoute: typeof TermsRoute
   ValuesRoute: typeof ValuesRoute
   WalletRoute: typeof WalletRoute
@@ -489,6 +528,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreatorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/creator-dashboard': {
+      id: '/creator-dashboard'
+      path: '/creator-dashboard'
+      fullPath: '/creator-dashboard'
+      preLoaderRoute: typeof CreatorDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/creators': {
       id: '/creators'
       path: '/creators'
@@ -552,6 +598,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeaderboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notifications': {
       id: '/notifications'
       path: '/notifications'
@@ -571,6 +624,13 @@ declare module '@tanstack/react-router' {
       path: '/sell'
       fullPath: '/sell'
       preLoaderRoute: typeof SellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -655,6 +715,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChatRoute: ChatRouteWithChildren,
   CheckoutRoute: CheckoutRoute,
   CreatorRoute: CreatorRoute,
+  CreatorDashboardRoute: CreatorDashboardRoute,
   CreatorsRoute: CreatorsRoute,
   CustomiseRoute: CustomiseRoute,
   CustomizeRoute: CustomizeRoute,
@@ -664,9 +725,11 @@ const rootRouteChildren: RootRouteChildren = {
   GiftRainRoute: GiftRainRoute,
   HelpRoute: HelpRoute,
   LeaderboardRoute: LeaderboardRoute,
+  MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRoute,
   OrdersRoute: OrdersRoute,
   SellRoute: SellRoute,
+  ShopRoute: ShopRoute,
   TermsRoute: TermsRoute,
   ValuesRoute: ValuesRoute,
   WalletRoute: WalletRoute,
