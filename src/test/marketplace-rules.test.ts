@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sellerFee, transferTax, validOffer, rewardPeriod, normalizeSellPrice } from "@/lib/marketplace";
+import { sellerFee, transferTax, validOffer, rewardPeriod, normalizeSellPrice, competitionRanks } from "@/lib/marketplace";
 describe("Muvasy money rules", () => {
   it("rounds the raw sell price 99.98999786376952 to exactly 99.99 at input", () => {
     expect(normalizeSellPrice("99.98999786376952")).toBe("99.99");
@@ -16,6 +16,9 @@ describe("Muvasy money rules", () => {
     expect(validOffer(10000, 3999)).toBe(false);
     expect(validOffer(10000, 4000)).toBe(true);
     expect(validOffer(10000, 10001)).toBe(false);
+  });
+  it("gives equal-sales traders the same rank and skips the next rank", () => {
+    expect(competitionRanks([1250, 980, 980, 720])).toEqual([1, 2, 2, 4]);
   });
   it("uses the current UTC day for Gift Rain entries", () => {
     expect(rewardPeriod("gift_rain", new Date("2026-12-06T12:40:00Z"))).toBe("2026-12-06");

@@ -285,7 +285,7 @@ export function ValuesScreen() {
   const items = data.listings.filter((l) => game === "all" || l.game_id === game);
   return (
     <>
-      <PageTitle title="Item" highlight="Values" subtitle="Compare current demo listings across every game with listings" icon="marketplace-07-diamond-gem" />
+      <PageTitle title="Item" highlight="Values" subtitle="Compare current prices for demo listings in every game with available items" icon="marketplace-07-diamond-gem" />
       <label htmlFor="values-game">Game</label>
       <select id="values-game" value={game} onChange={(e) => setGame(e.target.value)} className="mb-5"><option value="all">All games</option>{data.games.filter((g) => data.listings.some((l) => l.game_id === g.id)).map((g) => <option value={g.id} key={g.id}>{g.name}</option>)}</select>
       <Panel>

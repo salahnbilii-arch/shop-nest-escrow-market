@@ -17,6 +17,13 @@ export function compact(n: number) {
     n,
   );
 }
+export function competitionRanks(values: number[]) {
+  return values.map((value, index) => {
+    let rank = index + 1;
+    for (let i = index; i > 0 && values[i] === values[i - 1]; i -= 1) rank = i;
+    return rank;
+  });
+}
 export function sellerFee(cents: number) {
   return Math.round(cents * 0.1);
 }

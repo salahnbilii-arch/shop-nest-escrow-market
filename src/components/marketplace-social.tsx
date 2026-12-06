@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useMarket } from "./marketplace-provider";
-import { Icon, Panel, Creator } from "./marketplace-ui";
+import { Icon, Panel, Creator, Section } from "./marketplace-ui";
 import { compact, relativeTime, type Profile } from "@/lib/marketplace";
 
 function useNotifications() {
@@ -92,13 +92,15 @@ export function SavedReviews({
       return data ?? [];
     },
   });
-  return (
+  const content = (
     <>
       {seller && (
         <Panel className="review-summary">
           <strong>{Number(seller.rating).toFixed(1)} seller rating</strong>
           <span>{compact(seller.sales_count)} completed demo sales</span>
-          <span>{reviews.data?.length ?? 0} written reviews shown</span>
+          <span>
+            {reviews.data?.length ?? 0} written {reviews.data?.length === 1 ? "review" : "reviews"} shown
+          </span>
         </Panel>
       )}
       {reviews.data?.length ? (
@@ -122,6 +124,7 @@ export function SavedReviews({
       )}
     </>
   );
+  return listingId ? <Section title={`Reviews (${reviews.data?.length ?? 0})`}>{content}</Section> : content;
 }
 
 export function ReviewForm({ orderId }: { orderId: string }) {

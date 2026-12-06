@@ -18,7 +18,7 @@ import {
   Empty,
 } from "@/components/marketplace-ui";
 import { useMarket } from "@/components/marketplace-provider";
-import { marketplaceQuery, money, compact, relativeTime } from "@/lib/marketplace";
+import { marketplaceQuery, money, compact, relativeTime, competitionRanks } from "@/lib/marketplace";
 import { asset } from "@/lib/assets";
 import { listingImage } from "@/lib/listing-image";
 import { supabase } from "@/integrations/supabase/client";
@@ -648,9 +648,16 @@ export function LeaderboardScreen() {
   const [game, setGame] = useState("pet-sim");
   const profiles = [...data.profiles]
     .filter((p) => !p.flagged && (tab === "Creators" || p.sales_count > 0))
-    .sort((a, b) =>
-      tab === "Creators" ? b.followers_count - a.followers_count : b.sales_count - a.sales_count,
-    );
+    .sort((a, b) => {
+      const difference =
+        tab === "Creators"
+          ? b.followers_count - a.followers_count
+          : b.sales_count - a.sales_count;
+      return difference || a.username.localeCompare(b.username);
+    });
+  const metric = (p: (typeof profiles)[number]) =>
+    tab === "Creators" ? p.followers_count : p.sales_count;
+  const ranks = competitionRanks(profiles.map(metric));
   const podium = [profiles[0], profiles[1], profiles[2]];
   return (
     <>
@@ -664,7 +671,7 @@ export function LeaderboardScreen() {
       <p className="text-xs text-muted-foreground mb-4">
         {tab === "Creators"
           ? "Creators are ranked by followers, including the official @muvasy account."
-          : "Traders are ranked by completed sales."}
+          : "Traders are ranked by completed sales; equal sales share a rank."}
       </p>
       <div className="podium">
         {podium.map(
@@ -677,7 +684,7 @@ export function LeaderboardScreen() {
                 />
                 <Avatar name={p.avatar_key} />
                 <h3>@{p.username}</h3>
-                <b className={i === 0 ? "text-gold" : "text-muted-foreground"}>#{i + 1}</b>
+                <b className={i === 0 ? "text-gold" : "text-muted-foreground"}>#{ranks[i]}</b>
                 <p className="text-xs text-muted-foreground mt-2">
                   {compact(tab === "Creators" ? p.followers_count : p.sales_count)}{" "}
                   {tab === "Creators" ? "followers" : "sales"}
@@ -693,7 +700,7 @@ export function LeaderboardScreen() {
           to="/$username"
           params={{ username: `@${p.username}` }}
         >
-          <b className="text-muted-foreground">{i + 4}</b>
+          <b className="text-muted-foreground">{ranks[i + 3]}</b>
           <Avatar name={p.avatar_key} />
           <span className="flex gap-2 items-center">
             @{p.username}

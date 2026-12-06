@@ -1,5 +1,13 @@
 # Muvasy roadmap
 
+## Final six requested checks
+- [x] Creator program terms visible on /creators — browser-verified existing figures and rules
+- [x] Sell price field holds 99.99 and rounds edits at input — browser-verified existing behavior
+- [x] Steam games show the 7-day payout hold before publishing — browser-verified existing behavior
+- [ ] Make every listing review count match its written reviews
+- [ ] Show equal-sales traders as tied with deterministic ordering
+- [ ] Clean Values intro; browser-verify followed-shops spacing and full wallet rule
+
 ## Five remaining corrections
 - [ ] Production Lovable badge removal — platform setting refused: editor role on Pro or higher required
 - [x] Round sell-price input at its source to two decimal places

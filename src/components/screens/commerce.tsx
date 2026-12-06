@@ -425,7 +425,6 @@ export function ListingScreen({ id }: { id: string }) {
   const seller = data.profiles.find((p) => p.id === item.seller_id);
   const game = data.games.find((g) => g.id === item.game_id);
   const image = listingImage(item);
-  const sellerReviews = data.reviews.filter((r) => r.seller_id === item.seller_id).length;
   const listingReviews = data.reviews.filter((r) => r.listing_id === item.id).length;
   return (
     <>
@@ -454,9 +453,9 @@ export function ListingScreen({ id }: { id: string }) {
             </h3>
             <p className="flex items-center gap-1">
               <Star size={15} className="text-gold" />
-              {sellerReviews > 0 && (seller?.sales_count ?? 0) > 0
-                ? `${Number(seller?.rating ?? 0).toFixed(1)} · ${sellerReviews} ${sellerReviews === 1 ? "review" : "reviews"} · ${compactSales(seller?.sales_count ?? 0)} sales`
-                : "No reviews yet"}
+              {listingReviews > 0
+                ? `${Number(seller?.rating ?? 0).toFixed(1)} · ${listingReviews} ${listingReviews === 1 ? "review" : "reviews"} on this item · ${compactSales(seller?.sales_count ?? 0)} sales`
+                : "No reviews for this item yet"}
             </p>
           </div>
         </Link>
@@ -561,9 +560,7 @@ export function ListingScreen({ id }: { id: string }) {
           <PriceChart />
         </Panel>
       ) : null}
-      <Section title={`Reviews (${listingReviews})`}>
-        <SavedReviews listingId={item.id} {...(seller ? { seller } : {})} />
-      </Section>
+      <SavedReviews listingId={item.id} {...(seller ? { seller } : {})} />
       <Section title="Similar Items" to="/browse">
         <div className="item-grid">
           {data.listings
