@@ -1,0 +1,89 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "0.0.0-dev.70",
+  "workflowId": "community-rewards",
+  "description": "Awards demo balance prizes to active community accounts.",
+  "workflowVersion": "v1",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "kind": {
+        "enum": [
+          "gift_rain",
+          "weekly_draw"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind"
+    ],
+    "type": "object"
+  },
+  "triggers": [
+    {
+      "id": "daily-gift-rain",
+      "schedule": {
+        "cadence": {
+          "daily": {
+            "hours": [
+              23
+            ]
+          }
+        },
+        "timeZone": "UTC",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {
+          "kind": "gift_rain"
+        }
+      }
+    },
+    {
+      "id": "weekly-community-draw",
+      "schedule": {
+        "cadence": {
+          "weekly": {
+            "days": [
+              "WORKFLOW_MANIFEST_WEEKDAY_V1_SUNDAY"
+            ],
+            "hours": [
+              23
+            ]
+          }
+        },
+        "timeZone": "UTC",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {
+          "kind": "weekly_draw"
+        }
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Award community prizes",
+        "step": {
+          "stepId": "award-demo-prizes",
+          "description": "Awards demo balance to active, unflagged accounts that posted during the current UTC period.\n- The daily Gift Rain chooses up to 19 recipients and awards $1 each.\n- The weekly draw chooses one recipient and awards $100.\n- Each person has one entry regardless of the number of posts.\n- Never pays a period twice and sends winners a notification.\n- Moves no real money.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}

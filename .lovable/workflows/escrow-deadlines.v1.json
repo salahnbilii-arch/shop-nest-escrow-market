@@ -1,0 +1,124 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "0.0.0-dev.70",
+  "workflowId": "escrow-deadlines",
+  "description": "Enforces the seller sending deadline and buyer confirmation deadline for one escrow order.",
+  "workflowVersion": "v1",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "orderId": {
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "orderId"
+    ],
+    "type": "object"
+  },
+  "triggers": [],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": false,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Read sending deadline",
+        "step": {
+          "stepId": "read-send-deadline",
+          "description": "Reads when the seller’s 24-hour sending window ends for this order.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-1",
+        "label": "Dynamic sleepUntil timestamps are not supported yet",
+        "unknown": {}
+      },
+      {
+        "id": "node-2",
+        "label": "Refund unsent order",
+        "step": {
+          "stepId": "process-send-deadline",
+          "description": "Checks the order after the sending window.\n- Refunds the full payment to the buyer’s spend-only balance when the seller has not marked it sent.\n- Returns the item quantity to the listing after a refund.\n- Leaves sent, disputed, confirmed or refunded orders unchanged.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-3",
+        "label": "The seller marked the order as sent",
+        "branch": {
+          "branchId": "order-sent",
+          "condition": "afterSend.status === \"sent\" && afterSend.confirm_deadline",
+          "description": "The seller marked the order as sent"
+        }
+      },
+      {
+        "id": "node-4",
+        "label": "Dynamic sleepUntil timestamps are not supported yet",
+        "unknown": {}
+      },
+      {
+        "id": "node-5",
+        "label": "Release confirmed payment",
+        "step": {
+          "stepId": "process-confirm-deadline",
+          "description": "Checks the order after the buyer’s confirmation window.\n- Releases payment when the order is still sent and the buyer has not confirmed or disputed it.\n- Keeps 10% as seller commission and pays the rest to the seller’s withdrawable balance.\n- Keeps payouts for Steam games on hold for 7 days.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "node-0",
+        "target": "node-1",
+        "order": {}
+      },
+      {
+        "source": "node-1",
+        "target": "node-2",
+        "order": {}
+      },
+      {
+        "source": "node-2",
+        "target": "node-3",
+        "order": {}
+      },
+      {
+        "source": "node-3",
+        "target": "node-4",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-4",
+        "target": "node-5",
+        "order": {}
+      }
+    ],
+    "diagnostics": [
+      "Dynamic sleepUntil timestamps are not supported yet"
+    ]
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
