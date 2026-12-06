@@ -78,6 +78,13 @@
       "when": 1796557548913,
       "tag": "0010_saved_shop_backdrops_and_social_links",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796559145992,
+      "tag": "0011_bind_storage_reads_to_owner",
+      "breakpoints": true
     }
   ]
 }

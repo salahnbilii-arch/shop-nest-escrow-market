@@ -28,7 +28,8 @@ export const Route = createFileRoute("/api/public/listing-image/$id")({
           .maybeSingle();
         if (!listing?.art_key.startsWith("storage:"))
           return new Response("Not found", { status: 404 });
-        const { data: image, error } = await db.storage
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: image, error } = await supabaseAdmin.storage
           .from("listing-images")
           .download(listing.art_key.slice(8));
         if (error || !image || !["image/png", "image/jpeg", "image/webp"].includes(image.type))
