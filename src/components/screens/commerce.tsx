@@ -18,7 +18,7 @@ import {
   Section,
 } from "@/components/marketplace-ui";
 import { useMarket } from "@/components/marketplace-provider";
-import { marketplaceQuery, money, sellerFee, validOffer, transferTax, normalizeSellPrice } from "@/lib/marketplace";
+import { marketplaceQuery, money, sellerFee, validOffer, transferTax, normalizeSellPrice, canExtendConfirm as canExtend } from "@/lib/marketplace";
 import { asset } from "@/lib/assets";
 import { listingImage } from "@/lib/listing-image";
 import { supabase } from "@/integrations/supabase/client";
@@ -384,6 +384,14 @@ export function SellScreen() {
             <b>You get</b>
             <b className="text-primary money">{money(cents - sellerFee(cents))}</b>
           </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Example: Sell for $100 → you receive $90
+          </p>
+          {data.games.find((g) => g.id === game)?.platform === "Steam" && (
+            <p className="text-gold text-xs mt-2">
+              Steam 7-day payout hold: your earnings unlock 7 days after the buyer confirms.
+            </p>
+          )}
         </Panel>
         <Panel>
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
@@ -417,6 +425,8 @@ export function ListingScreen({ id }: { id: string }) {
   const seller = data.profiles.find((p) => p.id === item.seller_id);
   const game = data.games.find((g) => g.id === item.game_id);
   const image = listingImage(item);
+  const sellerReviews = data.reviews.filter((r) => r.seller_id === item.seller_id).length;
+  const listingReviews = data.reviews.filter((r) => r.listing_id === item.id).length;
   return (
     <>
       <img className="detail-art" src={image} alt={item.name} />
@@ -444,8 +454,9 @@ export function ListingScreen({ id }: { id: string }) {
             </h3>
             <p className="flex items-center gap-1">
               <Star size={15} className="text-gold" />
-              {Number(seller?.rating ?? 5).toFixed(1)} ({compactSales(seller?.sales_count ?? 0)}{" "}
-              sales)
+              {sellerReviews > 0 && (seller?.sales_count ?? 0) > 0
+                ? `${Number(seller?.rating ?? 0).toFixed(1)} · ${sellerReviews} ${sellerReviews === 1 ? "review" : "reviews"} · ${compactSales(seller?.sales_count ?? 0)} sales`
+                : "No reviews yet"}
             </p>
           </div>
         </Link>
@@ -529,14 +540,17 @@ export function ListingScreen({ id }: { id: string }) {
           <div>
             <b>Buyer Protection</b>
             <p>If the item never arrives, you get a full refund. No hidden conditions.</p>
+            <p className="mt-2">
+              The seller has 24 hours to send the item. You then have 48 hours to confirm delivery
+              before the payment is released. Demo escrow, no real money.
+            </p>
           </div>
         </div>
       </Panel>
-      <Tabs tabs={["Description", "Price History", "Reviews"]} active={tab} onChange={setTab} />
+      <Tabs tabs={["Description", "Price History"]} active={tab} onChange={setTab} />
       {tab === "Description" ? (
         <p className="leading-7 mb-6">
-          {item.description ||
-            `Add ${item.name} to your collection. Your payment stays safely in escrow until you confirm delivery.`}
+          {item.description || "The seller has not written a description for this item yet."}
         </p>
       ) : tab === "Price History" ? (
         <Panel>
@@ -546,13 +560,14 @@ export function ListingScreen({ id }: { id: string }) {
           </div>
           <PriceChart />
         </Panel>
-      ) : (
+      ) : null}
+      <Section title={`Reviews (${listingReviews})`}>
         <SavedReviews listingId={item.id} {...(seller ? { seller } : {})} />
-      )}
+      </Section>
       <Section title="Similar Items" to="/browse">
         <div className="item-grid">
           {data.listings
-            .filter((l) => l.id !== item.id && l.quantity > 0)
+            .filter((l) => l.id !== item.id && l.quantity > 0 && l.game_id === item.game_id)
             .slice(0, 4)
             .map((l) => (
               <ItemCard key={l.id} item={l} small />
@@ -588,7 +603,14 @@ export function CartScreen() {
         <Empty title="Your cart is waiting" text="Find something you love and keep it here." />
       ) : (
         <>
-          {items.map(
+          {[...new Set(items.map((c) => c.item?.seller_id ?? ""))].map((sellerId, index) => (
+            <div key={sellerId}>
+              <p className="text-xs text-muted-foreground mb-2">
+                Order {index + 1} · from @
+                {data.profiles.find((p) => p.id === sellerId)?.username ?? "seller"} · one order
+                per seller
+              </p>
+          {items.filter((c) => c.item?.seller_id === sellerId).map(
             ({ cart: c, item }) =>
               item && (
                 <Panel key={item.id}>
@@ -621,6 +643,8 @@ export function CartScreen() {
                 </Panel>
               ),
           )}
+            </div>
+          ))}
           <div className="chat-input mb-5">
             <input
               aria-label="Creator code"
@@ -676,6 +700,11 @@ export function CartScreen() {
               </div>
             ))}
           </div>
+          <p className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
+            <Icon name="admin-03-shield-check" />
+            Escrow protection: each seller's payment is held until you confirm delivery. Demo
+            mode, no real money.
+          </p>
           <Button className="full-button mb-4" asChild>
             <Link to="/checkout">
               Continue to checkout — {money(total)}
@@ -803,6 +832,26 @@ export function OrdersScreen() {
                   ),
                 )}
               </div>
+              {o.status === "sent" && o.confirm_deadline && (
+                <Panel featured>
+                  <span>
+                    {o.buyer_id === user?.id ? "You have" : "Buyer has"}{" "}
+                    <b className="text-primary">
+                      <Countdown until={o.confirm_deadline} />
+                    </b>{" "}
+                    left to confirm delivery
+                  </span>
+                  {o.buyer_id === user?.id && (
+                    <p className="text-xs text-muted-foreground mt-2">
+                      {canExtend(o)
+                        ? `You can extend by 48 hours (${3 - o.confirm_extensions} of 3 extensions left).`
+                        : o.confirm_extensions >= 3
+                          ? "All 3 extensions used."
+                          : "You can extend by 48 hours during the last 12 hours, up to 3 times."}
+                    </p>
+                  )}
+                </Panel>
+              )}
               {o.status === "paid_escrow" && (
                 <Panel featured>
                   <span>
@@ -852,6 +901,20 @@ export function OrdersScreen() {
                   </Button>
                 )}
               </div>
+              {o.status === "sent" && o.buyer_id === user?.id && canExtend(o) && (
+                <Button
+                  variant="outline"
+                  className="full-button mt-3"
+                  onClick={() =>
+                    run(
+                      () => supabase.rpc("order_action", { order_id: o.id, action: "extend" }),
+                      "Confirmation window extended by 48 hours",
+                    )
+                  }
+                >
+                  Extend by 48 hours
+                </Button>
+              )}
               {o.status === "released" && o.buyer_id === user?.id && <ReviewForm orderId={o.id} />}
             </Panel>
           );
@@ -975,26 +1038,31 @@ export function WalletScreen() {
                     cents,
                     key: crypto.randomUUID(),
                   }),
-                "Demo withdrawal to PayPal complete",
+                "Demo withdrawal to CashPlus complete",
               );
           }}
         >
           <Icon name="marketplace-15-payout-hand" />
-          Withdraw to PayPal
+          Withdraw to CashPlus
         </Button>
       </div>
       <Panel className={`warning ${days >= 28 ? "warning-urgent" : ""}`}>
         <b>
           {days >= 28
-            ? "Your withdrawal window is nearly over"
+            ? "Day 28 alert: withdraw to CashPlus now"
             : days >= 25
-              ? "Withdraw your earnings soon"
-              : "Keep an eye on your balance"}
+              ? "Day 25 alert: withdraw to CashPlus soon"
+              : days >= 20
+                ? "Day 20 alert: plan your CashPlus withdrawal"
+                : "30-day CashPlus rule"}
         </b>
         <p className="mt-2">
           {cash > 0
-            ? `Day ${days} of 30 · ${Math.max(0, 30 - days)} days left for your earliest available earnings.`
-            : "Withdrawable funds have a 30-day withdrawal window. Your newest earnings will appear below."}
+            ? `Day ${days} of 30 · ${Math.max(0, 30 - days)} days left to withdraw your earliest available earnings to CashPlus.`
+            : "Withdrawals go to CashPlus (Morocco). Money received in the Moroccan PayPal account must leave PayPal within 30 days, so withdraw it to CashPlus before day 30."}
+        </p>
+        <p className="mt-2 text-xs">
+          Alerts on day 20, day 25 and day 28. Demo mode, no real money is moved.
         </p>
         <Button
           variant="outline"
@@ -1013,7 +1081,7 @@ export function WalletScreen() {
               );
           }}
         >
-          Withdraw all to PayPal
+          Withdraw all to CashPlus
         </Button>
       </Panel>
       <Section title="Transaction History">
@@ -1063,3 +1131,4 @@ async function compressImage(file: File) {
     ),
   );
 }
+

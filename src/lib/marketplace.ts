@@ -58,3 +58,11 @@ export function head(title: string, description: string) {
     ],
   };
 }
+export function canExtendConfirm(
+  o: { status: string; confirm_deadline: string | null; confirm_extensions: number },
+  now = Date.now(),
+) {
+  if (o.status !== "sent" || !o.confirm_deadline || o.confirm_extensions >= 3) return false;
+  const left = new Date(o.confirm_deadline).getTime() - now;
+  return left > 0 && left <= 12 * 3600 * 1000;
+}

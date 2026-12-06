@@ -18,24 +18,27 @@ export const getMarketplace = createServerFn({ method: "GET" }).handler(async ()
       },
     },
   });
-  const [games, listings, profiles, posts] = await Promise.all([
+  const [games, listings, profiles, posts, reviews] = await Promise.all([
     db.from("games").select("*").order("views_count", { ascending: false }).limit(30),
-    db.from("listings").select("*").order("popularity", { ascending: false }).limit(100),
+    db.from("listings").select("*").eq("archived", false).order("popularity", { ascending: false }).limit(100),
     db
       .from("profiles")
       .select("*")
       .eq("flagged", false)
+      .eq("is_test", false)
       .order("sales_count", { ascending: false })
       .limit(40),
     db.from("posts").select("*").order("created_at", { ascending: false }).limit(40),
+    db.from("reviews").select("listing_id,seller_id").limit(1000),
   ]);
-  for (const response of [games, listings, profiles, posts])
+  for (const response of [games, listings, profiles, posts, reviews])
     if (response.error) throw new Error(response.error.message);
   return {
     games: games.data ?? [],
     listings: listings.data ?? [],
     profiles: profiles.data ?? [],
     posts: posts.data ?? [],
+    reviews: reviews.data ?? [],
   };
 });
 export const adminOverview = createServerFn({ method: "POST" })

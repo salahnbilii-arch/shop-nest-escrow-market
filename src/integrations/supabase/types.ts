@@ -424,6 +424,7 @@ export type Database = {
       listings: {
         Row: {
           accept_offers: boolean
+          archived: boolean
           art_key: string
           created_at: string
           description: string
@@ -438,6 +439,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accept_offers?: boolean
+          archived?: boolean
           art_key?: string
           created_at?: string
           description?: string
@@ -451,6 +453,7 @@ export type Database = {
         }
         Update: {
           accept_offers?: boolean
+          archived?: boolean
           art_key?: string
           created_at?: string
           description?: string
@@ -611,6 +614,7 @@ export type Database = {
           amount_cents: number
           buyer_id: string
           confirm_deadline: string | null
+          confirm_extensions: number
           created_at: string
           id: string
           listing_id: string
@@ -625,6 +629,7 @@ export type Database = {
           amount_cents: number
           buyer_id: string
           confirm_deadline?: string | null
+          confirm_extensions?: number
           created_at?: string
           id?: string
           listing_id: string
@@ -638,6 +643,7 @@ export type Database = {
           amount_cents?: number
           buyer_id?: string
           confirm_deadline?: string | null
+          confirm_extensions?: number
           created_at?: string
           id?: string
           listing_id?: string
@@ -704,6 +710,7 @@ export type Database = {
           followers_count: number
           following_count: number
           id: string
+          is_test: boolean
           rating: number
           referred_by: string | null
           sales_count: number
@@ -721,6 +728,7 @@ export type Database = {
           followers_count?: number
           following_count?: number
           id?: string
+          is_test?: boolean
           rating?: number
           referred_by?: string | null
           sales_count?: number
@@ -737,6 +745,7 @@ export type Database = {
           followers_count?: number
           following_count?: number
           id?: string
+          is_test?: boolean
           rating?: number
           referred_by?: string | null
           sales_count?: number

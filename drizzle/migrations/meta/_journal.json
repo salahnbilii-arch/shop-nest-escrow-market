@@ -113,6 +113,13 @@
       "when": 1796561422985,
       "tag": "0015_unique_new_account_avatars_and_welcome",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796584318497,
+      "tag": "0016_mega_fix_escrow_extend_visibility",
+      "breakpoints": true
     }
   ]
 }
