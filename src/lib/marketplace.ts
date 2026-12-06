@@ -1,0 +1,14 @@
+import { queryOptions } from '@tanstack/react-query';
+import { getMarketplace } from './marketplace.functions';
+import type { Database } from '@/integrations/supabase/types';
+export const marketplaceQuery=queryOptions({queryKey:['marketplace'],queryFn:()=>getMarketplace(),staleTime:30_000});
+export type Listing=Database['public']['Tables']['listings']['Row'];
+export type Profile=Database['public']['Tables']['profiles']['Row'];
+export type Game=Database['public']['Tables']['games']['Row'];
+export function money(cents:number){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);}
+export function compact(n:number){return new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n);}
+export function sellerFee(cents:number){return Math.round(cents*0.1);}
+export function transferTax(cents:number){return Math.ceil(cents*0.1);}
+export function validOffer(price:number,cents:number){return Number.isInteger(cents)&&cents>=Math.ceil(price*0.4)&&cents<=price;}
+export function relativeTime(date:string){const minutes=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/60000));return minutes<60?`${minutes}m ago`:minutes<1440?`${Math.floor(minutes/60)}h ago`:`${Math.floor(minutes/1440)}d ago`;}
+export function head(title:string,description:string){return {meta:[{title:`${title} | Muvasy`},{name:'description',content:description},{property:'og:title',content:`${title} | Muvasy`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]};}
