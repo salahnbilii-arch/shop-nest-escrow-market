@@ -26,6 +26,11 @@ export function transferTax(cents: number) {
 export function validOffer(price: number, cents: number) {
   return Number.isInteger(cents) && cents >= Math.ceil(price * 0.4) && cents <= price;
 }
+export function rewardPeriod(kind: "gift_rain" | "weekly_draw", now = new Date()) {
+  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (kind === "weekly_draw") date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  return date.toISOString().slice(0, 10);
+}
 export function relativeTime(date: string) {
   const minutes = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 60000));
   return minutes < 60

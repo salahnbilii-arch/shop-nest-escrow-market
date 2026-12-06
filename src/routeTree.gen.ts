@@ -16,15 +16,25 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as ChatRouteImport } from './routes/chat'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CreatorRouteImport } from './routes/creator'
+import { Route as CreatorsRouteImport } from './routes/creators'
 import { Route as CustomiseRouteImport } from './routes/customise'
+import { Route as CustomizeRouteImport } from './routes/customize'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DisputeRouteImport } from './routes/dispute'
 import { Route as FeedRouteImport } from './routes/feed'
+import { Route as GiftRainRouteImport } from './routes/gift-rain'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as SellRouteImport } from './routes/sell'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ValuesRouteImport } from './routes/values'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ChatIndexRouteImport } from './routes/chat.index'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
 import { Route as ListingIdRouteImport } from './routes/listing.$id'
 import { Route as ApiPublicListingImageIdRouteImport } from './routes/api.public.listing-image.$id'
@@ -65,9 +75,24 @@ const CartRoute = CartRouteImport.update({
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CreatorRoute = CreatorRouteImport.update({
   id: '/creator',
   path: '/creator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreatorsRoute = CreatorsRouteImport.update({
+  id: '/creators',
+  path: '/creators',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CustomiseRoute = CustomiseRouteImport.update({
@@ -75,9 +100,29 @@ const CustomiseRoute = CustomiseRouteImport.update({
   path: '/customise',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomizeRoute = CustomizeRouteImport.update({
+  id: '/customize',
+  path: '/customize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisputeRoute = DisputeRouteImport.update({
+  id: '/dispute',
+  path: '/dispute',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiftRainRoute = GiftRainRouteImport.update({
+  id: '/gift-rain',
+  path: '/gift-rain',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
@@ -88,6 +133,11 @@ const HelpRoute = HelpRouteImport.update({
 const LeaderboardRoute = LeaderboardRouteImport.update({
   id: '/leaderboard',
   path: '/leaderboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersRoute = OrdersRouteImport.update({
@@ -105,15 +155,25 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ValuesRoute = ValuesRouteImport.update({
+  id: '/values',
+  path: '/values',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatIndexRoute = ChatIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ChatRoute,
+} as any)
 const ChatIdRoute = ChatIdRouteImport.update({
-  id: '/chat/$id',
-  path: '/chat/$id',
-  getParentRoute: () => rootRouteImport,
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ChatRoute,
 } as any)
 const ListingIdRoute = ListingIdRouteImport.update({
   id: '/listing/$id',
@@ -140,17 +200,27 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/cart': typeof CartRoute
+  '/chat': typeof ChatRouteWithChildren
+  '/checkout': typeof CheckoutRoute
   '/creator': typeof CreatorRoute
+  '/creators': typeof CreatorsRoute
   '/customise': typeof CustomiseRoute
+  '/customize': typeof CustomizeRoute
+  '/dashboard': typeof DashboardRoute
+  '/dispute': typeof DisputeRoute
   '/feed': typeof FeedRoute
+  '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
   '/sell': typeof SellRoute
   '/terms': typeof TermsRoute
+  '/values': typeof ValuesRoute
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/chat/': typeof ChatIndexRoute
   '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
@@ -162,17 +232,26 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/creator': typeof CreatorRoute
+  '/creators': typeof CreatorsRoute
   '/customise': typeof CustomiseRoute
+  '/customize': typeof CustomizeRoute
+  '/dashboard': typeof DashboardRoute
+  '/dispute': typeof DisputeRoute
   '/feed': typeof FeedRoute
+  '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
   '/sell': typeof SellRoute
   '/terms': typeof TermsRoute
+  '/values': typeof ValuesRoute
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/chat': typeof ChatIndexRoute
   '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
@@ -185,17 +264,27 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/cart': typeof CartRoute
+  '/chat': typeof ChatRouteWithChildren
+  '/checkout': typeof CheckoutRoute
   '/creator': typeof CreatorRoute
+  '/creators': typeof CreatorsRoute
   '/customise': typeof CustomiseRoute
+  '/customize': typeof CustomizeRoute
+  '/dashboard': typeof DashboardRoute
+  '/dispute': typeof DisputeRoute
   '/feed': typeof FeedRoute
+  '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
   '/sell': typeof SellRoute
   '/terms': typeof TermsRoute
+  '/values': typeof ValuesRoute
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/chat/': typeof ChatIndexRoute
   '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
@@ -209,17 +298,27 @@ export interface FileRouteTypes {
     | '/auth'
     | '/browse'
     | '/cart'
+    | '/chat'
+    | '/checkout'
     | '/creator'
+    | '/creators'
     | '/customise'
+    | '/customize'
+    | '/dashboard'
+    | '/dispute'
     | '/feed'
+    | '/gift-rain'
     | '/help'
     | '/leaderboard'
+    | '/notifications'
     | '/orders'
     | '/sell'
     | '/terms'
+    | '/values'
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/chat/'
     | '/api/public/listing-image/$id'
     | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
@@ -231,17 +330,26 @@ export interface FileRouteTypes {
     | '/auth'
     | '/browse'
     | '/cart'
+    | '/checkout'
     | '/creator'
+    | '/creators'
     | '/customise'
+    | '/customize'
+    | '/dashboard'
+    | '/dispute'
     | '/feed'
+    | '/gift-rain'
     | '/help'
     | '/leaderboard'
+    | '/notifications'
     | '/orders'
     | '/sell'
     | '/terms'
+    | '/values'
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/chat'
     | '/api/public/listing-image/$id'
     | '/api/workflows/$workflowId/steps'
   id:
@@ -253,17 +361,27 @@ export interface FileRouteTypes {
     | '/auth'
     | '/browse'
     | '/cart'
+    | '/chat'
+    | '/checkout'
     | '/creator'
+    | '/creators'
     | '/customise'
+    | '/customize'
+    | '/dashboard'
+    | '/dispute'
     | '/feed'
+    | '/gift-rain'
     | '/help'
     | '/leaderboard'
+    | '/notifications'
     | '/orders'
     | '/sell'
     | '/terms'
+    | '/values'
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/chat/'
     | '/api/public/listing-image/$id'
     | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
@@ -276,16 +394,24 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BrowseRoute: typeof BrowseRoute
   CartRoute: typeof CartRoute
+  ChatRoute: typeof ChatRouteWithChildren
+  CheckoutRoute: typeof CheckoutRoute
   CreatorRoute: typeof CreatorRoute
+  CreatorsRoute: typeof CreatorsRoute
   CustomiseRoute: typeof CustomiseRoute
+  CustomizeRoute: typeof CustomizeRoute
+  DashboardRoute: typeof DashboardRoute
+  DisputeRoute: typeof DisputeRoute
   FeedRoute: typeof FeedRoute
+  GiftRainRoute: typeof GiftRainRoute
   HelpRoute: typeof HelpRoute
   LeaderboardRoute: typeof LeaderboardRoute
+  NotificationsRoute: typeof NotificationsRoute
   OrdersRoute: typeof OrdersRoute
   SellRoute: typeof SellRoute
   TermsRoute: typeof TermsRoute
+  ValuesRoute: typeof ValuesRoute
   WalletRoute: typeof WalletRoute
-  ChatIdRoute: typeof ChatIdRoute
   ListingIdRoute: typeof ListingIdRoute
   ApiPublicListingImageIdRoute: typeof ApiPublicListingImageIdRoute
   ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -342,11 +468,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/creator': {
       id: '/creator'
       path: '/creator'
       fullPath: '/creator'
       preLoaderRoute: typeof CreatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/creators': {
+      id: '/creators'
+      path: '/creators'
+      fullPath: '/creators'
+      preLoaderRoute: typeof CreatorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/customise': {
@@ -356,11 +503,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomiseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/customize': {
+      id: '/customize'
+      path: '/customize'
+      fullPath: '/customize'
+      preLoaderRoute: typeof CustomizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispute': {
+      id: '/dispute'
+      path: '/dispute'
+      fullPath: '/dispute'
+      preLoaderRoute: typeof DisputeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feed': {
       id: '/feed'
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof FeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gift-rain': {
+      id: '/gift-rain'
+      path: '/gift-rain'
+      fullPath: '/gift-rain'
+      preLoaderRoute: typeof GiftRainRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help': {
@@ -375,6 +550,13 @@ declare module '@tanstack/react-router' {
       path: '/leaderboard'
       fullPath: '/leaderboard'
       preLoaderRoute: typeof LeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders': {
@@ -398,6 +580,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/values': {
+      id: '/values'
+      path: '/values'
+      fullPath: '/values'
+      preLoaderRoute: typeof ValuesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wallet': {
       id: '/wallet'
       path: '/wallet'
@@ -405,12 +594,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat/': {
+      id: '/chat/'
+      path: '/'
+      fullPath: '/chat/'
+      preLoaderRoute: typeof ChatIndexRouteImport
+      parentRoute: typeof ChatRoute
+    }
     '/chat/$id': {
       id: '/chat/$id'
-      path: '/chat/$id'
+      path: '/$id'
       fullPath: '/chat/$id'
       preLoaderRoute: typeof ChatIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ChatRoute
     }
     '/listing/$id': {
       id: '/listing/$id'
@@ -436,6 +632,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ChatRouteChildren {
+  ChatIdRoute: typeof ChatIdRoute
+  ChatIndexRoute: typeof ChatIndexRoute
+}
+
+const ChatRouteChildren: ChatRouteChildren = {
+  ChatIdRoute: ChatIdRoute,
+  ChatIndexRoute: ChatIndexRoute,
+}
+
+const ChatRouteWithChildren = ChatRoute._addFileChildren(ChatRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UsernameRoute: UsernameRoute,
@@ -444,16 +652,24 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BrowseRoute: BrowseRoute,
   CartRoute: CartRoute,
+  ChatRoute: ChatRouteWithChildren,
+  CheckoutRoute: CheckoutRoute,
   CreatorRoute: CreatorRoute,
+  CreatorsRoute: CreatorsRoute,
   CustomiseRoute: CustomiseRoute,
+  CustomizeRoute: CustomizeRoute,
+  DashboardRoute: DashboardRoute,
+  DisputeRoute: DisputeRoute,
   FeedRoute: FeedRoute,
+  GiftRainRoute: GiftRainRoute,
   HelpRoute: HelpRoute,
   LeaderboardRoute: LeaderboardRoute,
+  NotificationsRoute: NotificationsRoute,
   OrdersRoute: OrdersRoute,
   SellRoute: SellRoute,
   TermsRoute: TermsRoute,
+  ValuesRoute: ValuesRoute,
   WalletRoute: WalletRoute,
-  ChatIdRoute: ChatIdRoute,
   ListingIdRoute: ListingIdRoute,
   ApiPublicListingImageIdRoute: ApiPublicListingImageIdRoute,
   ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,

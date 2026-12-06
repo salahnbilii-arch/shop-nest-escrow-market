@@ -36,6 +36,7 @@ export function AuthScreen() {
   const [tab, setTab] = useState("Login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [username, setUsername] = useState("");
   const [show, setShow] = useState(false);
   const [terms, setTerms] = useState(false);
@@ -44,6 +45,10 @@ export function AuthScreen() {
   const { user } = useMarket();
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (tab === "Register" && password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
     setBusy(true);
     try {
       const result =
@@ -67,7 +72,7 @@ export function AuthScreen() {
   }
   return (
     <div className="auth-panel">
-      <img className="auth-logo" src={asset("v-mark")} alt="Muvasy V mark" />
+      <div className="auth-wordmark"><span className="wordmark"><img src={asset("wordmark")} alt="muvasy" /></span></div>
       <h1>
         Welcome to <span className="text-primary">Muvasy</span>
       </h1>
@@ -134,6 +139,21 @@ export function AuthScreen() {
                 </Button>
               </div>
             </div>
+            {tab === "Register" && (
+              <div className="form-field">
+                <label htmlFor="confirm-password">Confirm Password</label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  minLength={8}
+                  autoComplete="new-password"
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Enter your password again"
+                />
+              </div>
+            )}
             {tab === "Register" && (
               <label className="check-row">
                 <input
@@ -211,31 +231,34 @@ export function ProfileScreen({ username }: { username: string }) {
   });
   if (!profile)
     return <Empty title="Profile not found" text="This player has not joined Muvasy yet." />;
+  const socialLinks = typeof profile.social_links === "object" && profile.social_links !== null && !Array.isArray(profile.social_links)
+    ? profile.social_links as Record<string, string>
+    : {};
+  const profileBadges = [
+    ...(data.posts.some((p) => p.user_id === profile.id) ? [["Creator", "social-24-creator-star"]] : []),
+    ...(profile.verified ? [["VIP", "social-22-vip-badge"]] : []),
+    ...(typeof socialLinks["YouTube"] === "string" ? [["YouTuber", "social-23-youtuber-badge"]] : []),
+    ...(profile.sales_count >= 100 ? [["Top Seller", "social-25-top-seller-crown"]] : []),
+  ];
   return (
     <div className={`theme-${custom.data?.theme ?? "Emerald"}`}>
       <div className="profile-banner">
-        <img src={asset("hero")} alt="Emerald Muvasy shop backdrop" />
-        <span className="wordmark"><img src={asset("wordmark")} alt="muvasy" /></span>
+        <img src={asset("hero")} alt="Original emerald shop artwork" />
       </div>
       <div className="profile-top">
         <Avatar name={profile.avatar_key} />
         <div>
           <h1 className="flex items-center gap-2">
             {custom.data?.shop_name || profile.display_name}
-            {profile.verified && <Verified />}
+            {profile.verified && <Verified large />}
           </h1>
           <span className="text-muted-foreground">@{profile.username}</span>
         </div>
       </div>
-      <div className="badge-row">
-        {[
-          ["Creator", "social-24-creator-star"],
-          ["VIP", "social-22-vip-badge"],
-          ["YouTuber", "social-23-youtuber-badge"],
-          ["Top Seller", "social-25-top-seller-crown"],
-        ].map(([name, icon]) => (
-          <span className="status-pill" key={name}>
-            <Icon name={icon ?? ""} />
+      <div className="badge-row profile-badges">
+        {profileBadges.map(([name, icon]) => (
+          <span className={`profile-badge badge-${name?.toLowerCase().replace(" ", "-")}`} key={name}>
+            <Icon art name={icon ?? ""} />
             {name}
           </span>
         ))}
@@ -256,7 +279,10 @@ export function ProfileScreen({ username }: { username: string }) {
       <p className="text-muted-foreground leading-6 mb-5">{profile.bio}</p>
       <div className="flex gap-3">
         <FollowButton profile={profile} />
-        <Button variant="outline" onClick={() => setTab("Shop")}>
+        <Button variant="outline" onClick={() => {
+          setTab("Shop");
+          window.setTimeout(() => document.getElementById("profile-shop")?.scrollIntoView({ behavior: "smooth" }), 0);
+        }}>
           <Icon name="marketplace-01-shopping-bag" />
           Visit Shop
         </Button>
@@ -265,7 +291,7 @@ export function ProfileScreen({ username }: { username: string }) {
       {profile.id === user?.id && (
         <div className="action-row">
           <Button variant="outline" asChild>
-            <Link to="/customise">Customise Shop</Link>
+            <Link to="/customize">Customize Shop</Link>
           </Button>
           <Button variant="outline" asChild>
             <Link to="/auth">Account settings</Link>
@@ -274,7 +300,7 @@ export function ProfileScreen({ username }: { username: string }) {
       )}
       <Tabs tabs={["Shop", "Posts", "Reviews", "Following"]} active={tab} onChange={setTab} />
       {tab === "Shop" ? (
-        <Section title="Shop" to="/browse">
+        <div id="profile-shop"><Section title="Shop" to="/browse">
           <div className="item-grid profile-grid">
             {data.listings
               .filter((l) => l.seller_id === profile.id)
@@ -282,7 +308,7 @@ export function ProfileScreen({ username }: { username: string }) {
                 <ItemCard key={l.id} item={l} small />
               ))}
           </div>
-        </Section>
+        </Section></div>
       ) : tab === "Posts" ? (
         data.posts
           .filter((p) => p.user_id === profile.id)
@@ -295,15 +321,18 @@ export function ProfileScreen({ username }: { username: string }) {
       ) : tab === "Following" ? (
         <ProfileFollowing profileId={profile.id} profiles={data.profiles} />
       ) : (
-        <SavedReviews sellerId={profile.id} />
+        <SavedReviews sellerId={profile.id} seller={profile} />
       )}
       <Section title="Linked Accounts">
         <div className="flex flex-wrap gap-2">
-          {["Roblox", "Discord", "YouTube", "TikTok", "Instagram"].map((n) => (
-            <span className="game-chip text-muted-foreground" key={n}>
-              {n} · Not linked
-            </span>
-          ))}
+          {["Roblox", "Discord", "YouTube", "TikTok", "Instagram"].map((n) => {
+            const linked = typeof socialLinks[n] === "string";
+            return (
+              <span className={`game-chip ${linked ? "text-primary" : "text-muted-foreground"}`} key={n}>
+                {n} · {linked ? <><Check size={12} /> Linked</> : "Not linked"}
+              </span>
+            );
+          })}
         </div>
       </Section>
     </div>
@@ -349,18 +378,20 @@ export function FeedScreen() {
         </div>
       </Panel>
       <Section title="Follow Suggestions">
-        <div className="follow-suggestions">
+        <div className="follow-suggestions scroll-row">
           {data.profiles.slice(0, 5).map((p) => (
             <Creator key={p.id} profile={p} />
           ))}
         </div>
+        <p className="scroll-hint">Scroll sideways for more creators →</p>
       </Section>
       {data.posts.map((p) => {
         const profile = data.profiles.find((pr) => pr.id === p.user_id);
+        const related = data.listings.find((l) => l.seller_id === p.user_id && l.quantity > 0) ?? data.listings.find((l) => l.quantity > 0);
         return (
           <Panel key={p.id}>
             <div className="post-head">
-              <Avatar name={profile?.avatar_key ?? "clipqueen"} />
+              <Avatar name={profile?.avatar_key ?? profile?.username ?? "seller"} />
               <div>
                 <strong className="flex items-center gap-2">
                   @{profile?.username}
@@ -370,12 +401,14 @@ export function FeedScreen() {
               </div>
             </div>
             <p className="post-text">{p.body}</p>
-            {p.user_id === data.profiles.find((pr) => pr.username === "clipqueen")?.id &&
-              data.listings[0] && (
-                <div className="max-w-52 mt-4">
-                  <ItemCard item={data.listings[0]} />
-                </div>
-              )}
+            {related && (
+              <div className="max-w-52 mt-4">
+                <ItemCard item={related} />
+                <Button variant="outline" size="sm" className="w-full mt-2" asChild>
+                  <Link to="/browse" search={{ q: related.name }}>Buy similar</Link>
+                </Button>
+              </div>
+            )}
             <PostActivity postId={p.id} />
             <Button
               variant="ghost"
@@ -651,7 +684,7 @@ export function LeaderboardScreen() {
           <Avatar name={p.avatar_key} />
           <span className="flex gap-2 items-center">
             @{p.username}
-            <Verified />
+            {p.verified && <Verified />}
           </span>
           <b className="text-primary">
             {compact(tab === "Creators" ? p.followers_count : p.sales_count)}
@@ -825,19 +858,17 @@ export function CreatorScreen() {
       <Panel featured>
         <h3 className="mb-4 font-bold">Withdrawal eligibility</h3>
         {[
-          "Minimum $10 · Maximum $100",
-          `Account age: ${age} / 30 days`,
-          "Real views only",
-          "Views pay as balance first",
-          "Monthly platform sales: $0 / $5,000",
-          "Creator fund: 50% of real monthly commission",
-          "Excess view earnings queue to next month",
-          "5% sales commission pays cash from day one",
-          "Views counted 30 days after posting",
-        ].map((rule) => (
-          <p className="flex items-start gap-2 text-xs leading-6 mb-2" key={rule}>
-            <Icon className="!w-5 !h-5" name="admin-18-check-circle" />
-            {rule}
+          { rule: `Withdrawal amount: ${withdrawAmount} · $10 minimum / $100 maximum`, done: Number(withdrawAmount) >= 10 && Number(withdrawAmount) <= 100 },
+          { rule: `Account age: ${age} / 30 days`, done: age >= 30 },
+          { rule: "Real views only; views count 30 days after posting", done: false },
+          { rule: "View earnings pay as balance first", done: true },
+          { rule: "Monthly platform sales: $0 / $5,000", done: false },
+          { rule: "Creator fund: 50% of real monthly commission; excess queues", done: true },
+          { rule: "5% sales commission pays cash from day one", done: true },
+        ].map((item) => (
+          <p className={`flex items-start gap-2 text-xs leading-6 mb-2 ${item.done ? "text-primary" : "text-muted-foreground"}`} key={item.rule}>
+            <Icon className="!w-5 !h-5" name={item.done ? "admin-18-check-circle" : "marketplace-24-hourglass"} />
+            {item.rule}
           </p>
         ))}
         <details className="text-xs mt-4 text-muted-foreground">
@@ -879,8 +910,10 @@ export function CreatorScreen() {
     </>
   );
 }
-export function CustomiseScreen() {
+export function CustomizeScreen() {
   const { user, requireUser, run } = useMarket();
+  const { data: marketData } = useSuspenseQuery(marketplaceQuery);
+  const ownProfile = marketData.profiles.find((p) => p.id === user?.id);
   const [theme, setTheme] = useState("Emerald");
   const [tab, setTab] = useState("Backdrop");
   const [name, setName] = useState("");
@@ -907,7 +940,7 @@ export function CustomiseScreen() {
   return (
     <div>
       <PageTitle
-        title="Customise"
+        title="Customize"
         highlight="Shop"
         subtitle="Make your corner of Muvasy unmistakably yours"
         icon="social-27-paint-palette"
@@ -915,9 +948,9 @@ export function CustomiseScreen() {
       <div className={`theme-${theme}`}>
         <Panel featured>
           <div className="seller-panel">
-            <Avatar />
+            <Avatar name={ownProfile?.avatar_key ?? user?.id ?? "player"} />
             <div>
-              <h2 className="text-xl font-bold">{name || "Your Shop"}</h2>
+              <h2 className="text-xl font-bold">{name || ownProfile?.display_name || "Your Shop"}</h2>
               <p className="text-primary mt-2">
                 {badge} · {frame} frame
               </p>
@@ -932,9 +965,11 @@ export function CustomiseScreen() {
           <Button
             key={t}
             variant="outline"
-            className={`theme-choice theme-${t} ${theme === t ? "border-primary" : ""}`}
+            className={`theme-choice theme-${t} ${theme === t ? "selected" : ""}`}
             onClick={() => setTheme(t)}
+            aria-pressed={theme === t}
           >
+            {theme === t && <Check className="theme-check" size={15} />}
             <span className="swatch" />
             {t}
           </Button>
@@ -977,7 +1012,7 @@ export function CustomiseScreen() {
               variant="outline"
               onClick={() => toast("Your selected theme is applied to the backdrop.")}
             >
-              Solid colour
+              Solid color
             </Button>
             <Button
               variant="outline"
@@ -1054,7 +1089,7 @@ export function AdminScreen() {
           <Icon name="admin-08-lock" />
           <h2 className="text-xl font-bold mt-3">Administrator access required</h2>
           <p className="text-muted-foreground mt-3 text-sm">
-            This area is restricted to authorised administrators.
+            This area is restricted to authorized administrators.
           </p>
           <Button variant="outline" asChild className="mt-5">
             <Link to="/auth">Sign in</Link>
@@ -1203,7 +1238,7 @@ export function InfoScreen({ kind }: { kind: "about" | "terms" | "help" }) {
         ],
         [
           "Built around people",
-          "Discover creators, follow your favourite shops, and share your latest finds.",
+          "Discover creators, follow your favorite shops, and share your latest finds.",
         ],
       ],
     },
@@ -1213,7 +1248,7 @@ export function InfoScreen({ kind }: { kind: "about" | "terms" | "help" }) {
       sections: [
         [
           "Demo payments",
-          "PayPal and CashPlus actions are simulations. No live payment accounts are connected.",
+          "PayPal top-ups, checkouts and withdrawals are simulations. No live payment accounts are connected.",
         ],
         [
           "Fair trading",
@@ -1230,7 +1265,7 @@ export function InfoScreen({ kind }: { kind: "about" | "terms" | "help" }) {
       ],
     },
     help: {
-      title: "Help Centre",
+      title: "Help Center",
       intro: "A little help for your next trade.",
       sections: [
         [
@@ -1239,7 +1274,7 @@ export function InfoScreen({ kind }: { kind: "about" | "terms" | "help" }) {
         ],
         [
           "How do I sell?",
-          "Select Sell an Item from Trade. Upload an image, choose the game and enter your item details.",
+          "Select Sell in the bottom navigation or Sell an Item in the sidebar. Upload an image, choose the game and enter your item details.",
         ],
         [
           "Something went wrong?",

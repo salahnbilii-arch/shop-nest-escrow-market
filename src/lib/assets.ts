@@ -119,7 +119,6 @@ import asset139 from "@/assets/protrader-original.png.asset.json";
 import asset140 from "@/assets/luxtrade-original.png.asset.json";
 import asset141 from "@/assets/zenix-original.png.asset.json";
 import asset142 from "@/assets/gift-art-original.png.asset.json";
-import asset143 from "@/assets/logo-v.png.asset.json";
 import wordmarkAsset from "@/assets/muvasy-wordmark.png.asset.json";
 export const assets = {
   "wordmark": wordmarkAsset.url,
@@ -244,7 +243,6 @@ export const assets = {
   "luxtrade": asset140.url,
   "zenix": asset141.url,
   "gift-art": asset142.url,
-  "v-mark": asset143.url,
 } as const;
 export type AssetKey = keyof typeof assets;
 export function asset(key: string): string | undefined { return key in assets ? assets[key as AssetKey] : key.startsWith("data:image/") ? key : undefined; }

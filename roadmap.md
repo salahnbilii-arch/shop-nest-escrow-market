@@ -12,11 +12,12 @@
 - [ ] Remaining feature gaps listed in the report: seller offer management, view payout ingestion, full shop ornament/frame/backdrop rendering, social-link editor, carousel and analytics
 
 ## Full audit correction batch
-- [ ] Global shell, badge, navigation, icons, copy and page clearance (items 1–7)
-- [ ] Home games, Gift Rain, weekly draw, add-game form and creator sections (items 10–15)
-- [ ] Browse, listing, reviews, seller chat and real listing identifiers (items 16–20)
-- [ ] Sell pricing, fee rounding and earned instant-delivery visibility (items 21–23)
-- [ ] Profile ownership, consistent counts, badges, shop link and banner (items 24–27)
-- [ ] Checkout, chat/dispute, creator dashboard, notifications, feed, creators, values and 404 routes (items 28–34)
-- [ ] Leaderboard, avatars, item values, shop customization, registration, wallet and help (items 35–40)
-- [ ] Verify every corrected flow as guest and signed-in test user; document remaining blockers
+- [ ] Remove the production Lovable badge (item 1) — blocked: the workspace needs a Pro plan or higher
+- [x] Guest shell, navigation, line icons, white logo, US English and page clearance (items 2–7)
+- [x] Home games, Gift Rain, weekly draw entry, add-game form and creator sections (items 10–15)
+- [x] Browse, listing, reviews, seller chat and generated listing identifiers (items 16–20)
+- [x] Sell pricing, fee rounding and earned instant-delivery visibility (items 21–23)
+- [x] Profile ownership, consistent counts, earned badges, shop link and clean banner (items 24–27)
+- [x] Checkout, chat/dispute, creator dashboard, notifications, feed, creators, values and 404 routes (items 28–34)
+- [x] Leaderboard, unique avatars, item values, shop customization, registration, wallet and help (items 35–40)
+- [x] Verified 28 routes as both guest and signed-in test user, plus posting, comments, sharing, saved entries, messages, checkout, order chat, dispute proof and notifications; seven regression tests pass

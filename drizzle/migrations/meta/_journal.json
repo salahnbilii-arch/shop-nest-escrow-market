@@ -92,6 +92,27 @@
       "when": 1796559704468,
       "tag": "0012_scope_public_social_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796561040451,
+      "tag": "0013_audit_marketplace_data_and_interactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796561296625,
+      "tag": "0014_complete_showcase_seller_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796561422985,
+      "tag": "0015_unique_new_account_avatars_and_welcome",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Star, Trash2, Info, Plus, Check, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -134,15 +134,19 @@ export function BrowseScreen({
       </div>
       <div className="flex justify-between items-center mb-5 gap-4">
         <p className="text-muted-foreground text-xs">{items.length} listings</p>
-        <input
-          aria-label="Maximum price"
-          className="max-w-40"
-          type="number"
-          min="0"
-          placeholder="Max price ($)"
-          value={max}
-          onChange={(e) => setMax(e.target.value)}
-        />
+        <div className="max-price-field">
+          <label htmlFor="max-price">Max price ($)</label>
+          <input
+            id="max-price"
+            aria-label="Max price ($)"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="99.99"
+            value={max}
+            onChange={(e) => setMax(e.target.value)}
+          />
+        </div>
       </div>
       {items.length ? (
         <div className="item-grid">
@@ -162,8 +166,17 @@ export function BrowseScreen({
 }
 export function SellScreen() {
   const { data } = useSuspenseQuery(marketplaceQuery);
-  const { requireUser, run } = useMarket();
+  const { requireUser, run, user } = useMarket();
   const navigate = useNavigate();
+  const deliveryBadges = useQuery({
+    queryKey: ["badges", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("seller_badges", { target_seller: user?.id ?? "" });
+      if (error) throw error;
+      return data as { instant: boolean; trusted: boolean };
+    },
+  });
   const [game, setGame] = useState("pet-sim");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -372,18 +385,20 @@ export function SellScreen() {
             <b className="text-primary money">{money(cents - sellerFee(cents))}</b>
           </div>
         </Panel>
-        <Panel>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-            <Icon name="marketplace-22-fast-delivery-rocket" />
-            <div>
-              <b>Instant delivery</b>
-              <p className="text-xs text-muted-foreground mt-1">
-                Earned from your last 10 completed deliveries
-              </p>
+        {deliveryBadges.data?.instant && (
+          <Panel>
+            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+              <Icon name="marketplace-22-fast-delivery-rocket" />
+              <div>
+                <b>Instant delivery</b>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Earned from your last 10 completed deliveries averaging under 30 minutes
+                </p>
+              </div>
+              <Info size={16} className="text-muted-foreground" />
             </div>
-            <Info size={16} className="text-muted-foreground" />
-          </div>
-        </Panel>
+          </Panel>
+        )}
         <Panel>
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
             <Icon name="marketplace-19-handshake" />
@@ -432,10 +447,10 @@ export function ListingScreen({ id }: { id: string }) {
       <Panel>
         <Link
           to="/$username"
-          params={{ username: `@${seller?.username ?? "clipqueen"}` }}
+          params={{ username: `@${seller?.username ?? "seller"}` }}
           className="seller-panel"
         >
-          <Avatar name={seller?.avatar_key ?? "clipqueen"} />
+          <Avatar name={seller?.avatar_key ?? seller?.username ?? "seller"} />
           <div>
             <h3 className="flex items-center gap-2">
               @{seller?.username}
@@ -471,12 +486,18 @@ export function ListingScreen({ id }: { id: string }) {
       </div>
       <Button
         variant="outline"
-        className="full-button mb-5"
+        className="full-button mb-3"
         disabled={item.quantity <= 0}
         onClick={() => addCart(item.id)}
       >
         <Icon name="marketplace-01-shopping-bag" />
         Add to Cart
+      </Button>
+      <Button variant="outline" className="full-button mb-5" asChild>
+        <Link to="/chat" search={{ listing: item.id }}>
+          <Icon name="social-02-comment-bubble" />
+          Message seller
+        </Link>
       </Button>
       {offerOpen && (
         <Panel>
@@ -540,7 +561,7 @@ export function ListingScreen({ id }: { id: string }) {
           <PriceChart />
         </Panel>
       ) : (
-        <SavedReviews listingId={item.id} />
+        <SavedReviews listingId={item.id} {...(seller ? { seller } : {})} />
       )}
       <Section title="Similar Items" to="/browse">
         <div className="item-grid">
@@ -669,6 +690,11 @@ export function CartScreen() {
               </div>
             ))}
           </div>
+          <Button className="full-button mb-4" asChild>
+            <Link to="/checkout">
+              Continue to checkout — {money(total)}
+            </Link>
+          </Button>
           <Button
             className="full-button"
             disabled={busy}
@@ -834,7 +860,7 @@ export function OrdersScreen() {
                   </Button>
                 ) : (
                   <Button variant="outline" asChild>
-                    <Link to="/chat/$id" params={{ id: o.id }}>
+                    <Link to="/dispute" search={{ order: o.id }}>
                       Report a problem
                     </Link>
                   </Button>
@@ -877,14 +903,14 @@ export function WalletScreen() {
           <Icon name="marketplace-10-wallet" />
           Total Balance
         </div>
-        <div className="balance money">{money(user ? spend + cash + pending : 2450)}</div>
+        <div className="balance money">{money(user ? spend + cash + pending : 0)}</div>
         <p className="text-xs text-muted-foreground">Demo mode, no real money</p>
       </Panel>
       <div className="form-grid">
         <Panel>
           <b>Spend-only</b>
-          <p className="text-primary text-2xl font-bold money my-3">{money(user ? spend : 2450)}</p>
-          <p className="text-xs text-muted-foreground">Top-ups and view earnings</p>
+          <p className="text-primary text-2xl font-bold money my-3">{money(user ? spend : 0)}</p>
+          <p className="text-xs text-muted-foreground">Top-ups and earnings</p>
         </Panel>
         <Panel>
           <b>Withdrawable</b>
@@ -963,12 +989,12 @@ export function WalletScreen() {
                     cents,
                     key: crypto.randomUUID(),
                   }),
-                "Demo withdrawal to CashPlus complete",
+                "Demo withdrawal to PayPal complete",
               );
           }}
         >
           <Icon name="marketplace-15-payout-hand" />
-          Withdraw to CashPlus
+          Withdraw to PayPal
         </Button>
       </div>
       <Panel className={`warning ${days >= 28 ? "warning-urgent" : ""}`}>
@@ -1001,7 +1027,7 @@ export function WalletScreen() {
               );
           }}
         >
-          Withdraw all to CashPlus
+          Withdraw all to PayPal
         </Button>
       </Panel>
       <Section title="Transaction History">

@@ -74,6 +74,36 @@ export type Database = {
           },
         ]
       }
+      community_reward_entries: {
+        Row: {
+          created_at: string
+          kind: string
+          period: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          kind: string
+          period: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          period?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_reward_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_rewards: {
         Row: {
           amount_cents: number
@@ -337,6 +367,56 @@ export type Database = {
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          listing_id: string
+          recipient_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          listing_id: string
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          listing_id?: string
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_messages_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_messages_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -672,8 +752,9 @@ export type Database = {
           buyer_id: string
           created_at: string
           id: string
+          is_demo: boolean
           listing_id: string | null
-          order_id: string
+          order_id: string | null
           seller_id: string | null
           stars: number
         }
@@ -683,8 +764,9 @@ export type Database = {
           buyer_id: string
           created_at?: string
           id?: string
+          is_demo?: boolean
           listing_id?: string | null
-          order_id: string
+          order_id?: string | null
           seller_id?: string | null
           stars: number
         }
@@ -693,8 +775,9 @@ export type Database = {
           buyer_id?: string
           created_at?: string
           id?: string
+          is_demo?: boolean
           listing_id?: string | null
-          order_id?: string
+          order_id?: string | null
           seller_id?: string | null
           stars?: number
         }

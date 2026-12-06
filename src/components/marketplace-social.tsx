@@ -1,15 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Bell, Star } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useMarket } from "./marketplace-provider";
 import { Icon, Panel, Creator } from "./marketplace-ui";
-import { relativeTime, type Profile } from "@/lib/marketplace";
-export function Notifications() {
+import { compact, relativeTime, type Profile } from "@/lib/marketplace";
+
+function useNotifications() {
   const { user } = useMarket();
-  const notices = useQuery({
+  return useQuery({
     queryKey: ["notifications", user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -17,36 +18,28 @@ export function Notifications() {
         .from("notifications")
         .select("id,body,is_read,created_at")
         .order("created_at", { ascending: false })
-        .limit(20);
+        .limit(50);
       if (error) throw error;
       return data ?? [];
     },
   });
+}
+
+export function UnreadCount() {
+  const notices = useNotifications();
+  const count = notices.data?.filter((n) => !n.is_read).length ?? 0;
+  return count > 0 ? <span className="unread-badge">{count > 99 ? "99+" : count}</span> : null;
+}
+
+export function Notifications() {
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Notifications">
-          <Icon name="marketplace-04-gift-box" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent>
-        <h2 className="font-bold mb-3">Notifications</h2>
-        {!user ? (
-          <p className="text-muted-foreground text-xs">Sign in to see your notifications.</p>
-        ) : notices.data?.length ? (
-          notices.data.map((n) => (
-            <div key={n.id} className="py-3 border-b">
-              <p className="text-xs">{n.body}</p>
-              <span className="text-muted-foreground text-xs">{relativeTime(n.created_at)}</span>
-            </div>
-          ))
-        ) : (
-          <p className="text-muted-foreground text-xs">You’re all caught up.</p>
-        )}
-      </PopoverContent>
-    </Popover>
+    <Link to="/notifications" className="notification-link" aria-label="Notifications">
+      <Bell size={22} strokeWidth={1.7} />
+      <UnreadCount />
+    </Link>
   );
 }
+
 export function SellerBadges({ sellerId }: { sellerId: string }) {
   const badges = useQuery({
     queryKey: ["badges", sellerId],
@@ -73,11 +66,20 @@ export function SellerBadges({ sellerId }: { sellerId: string }) {
     </div>
   );
 }
-export function SavedReviews({ listingId, sellerId }: { listingId?: string; sellerId?: string }) {
+
+export function SavedReviews({
+  listingId,
+  sellerId,
+  seller,
+}: {
+  listingId?: string;
+  sellerId?: string;
+  seller?: Profile;
+}) {
   const reviews = useQuery({
     queryKey: ["reviews", listingId, sellerId],
     queryFn: async () => {
-      let query = supabase.from("reviews").select("id,stars,body,created_at");
+      let query = supabase.from("reviews").select("id,stars,body,created_at,is_demo");
       if (listingId) query = query.eq("listing_id", listingId);
       else if (sellerId) query = query.eq("seller_id", sellerId);
       const { data, error } = await query.order("created_at", { ascending: false }).limit(30);
@@ -85,24 +87,38 @@ export function SavedReviews({ listingId, sellerId }: { listingId?: string; sell
       return data ?? [];
     },
   });
-  return reviews.data?.length ? (
-    reviews.data.map((r) => (
-      <Panel key={r.id}>
-        <p className="flex gap-1 text-gold mb-3">
-          {Array.from({ length: r.stars }, (_, i) => (
-            <Star key={i} size={14} />
-          ))}
-        </p>
-        <p>{r.body}</p>
-        <span className="text-muted-foreground text-xs">{relativeTime(r.created_at)}</span>
-      </Panel>
-    ))
-  ) : (
-    <Panel>
-      <p className="text-muted-foreground">No verified buyer reviews yet.</p>
-    </Panel>
+  return (
+    <>
+      {seller && (
+        <Panel className="review-summary">
+          <strong>{Number(seller.rating).toFixed(1)} seller rating</strong>
+          <span>{compact(seller.sales_count)} completed demo sales</span>
+          <span>{reviews.data?.length ?? 0} written reviews shown</span>
+        </Panel>
+      )}
+      {reviews.data?.length ? (
+        reviews.data.map((r) => (
+          <Panel key={r.id}>
+            <p className="flex gap-1 text-gold mb-3">
+              {Array.from({ length: r.stars }, (_, i) => (
+                <Star key={i} size={14} />
+              ))}
+            </p>
+            <p>{r.body}</p>
+            <span className="text-muted-foreground text-xs">
+              {relativeTime(r.created_at)}{r.is_demo ? " · Showcase seller review" : " · Verified buyer"}
+            </span>
+          </Panel>
+        ))
+      ) : (
+        <Panel>
+          <p className="text-muted-foreground">No written reviews for this item yet.</p>
+        </Panel>
+      )}
+    </>
   );
 }
+
 export function ReviewForm({ orderId }: { orderId: string }) {
   const { user, run } = useMarket();
   const [open, setOpen] = useState(false);
@@ -165,6 +181,7 @@ export function ReviewForm({ orderId }: { orderId: string }) {
     </>
   );
 }
+
 export function ProfileFollowing({
   profileId,
   profiles,
@@ -179,22 +196,30 @@ export function ProfileFollowing({
         .from("follows")
         .select("profile_id")
         .eq("user_id", profileId)
-        .limit(50);
+        .limit(100);
       if (error) throw error;
       return data ?? [];
     },
   });
   const people = profiles.filter((p) => follows.data?.some((f) => f.profile_id === p.id));
-  return people.length ? (
-    <div className="creators-row">
-      {people.map((p) => (
-        <Creator key={p.id} profile={p} />
-      ))}
+  return (
+    <div className="mb-6">
+      <p className="text-muted-foreground text-xs mb-4">
+        {follows.data?.length ?? 0} public followed {follows.data?.length === 1 ? "shop" : "shops"}
+      </p>
+      {people.length ? (
+        <div className="creators-row">
+          {people.map((p) => (
+            <Creator key={p.id} profile={p} />
+          ))}
+        </div>
+      ) : (
+        <p className="text-muted-foreground">Not following any public shops yet.</p>
+      )}
     </div>
-  ) : (
-    <p className="text-muted-foreground mb-6">No followed shops yet.</p>
   );
 }
+
 export function PrivateProof({ path }: { path: string }) {
   const proof = useQuery({
     queryKey: ["proof", path],
@@ -214,6 +239,7 @@ export function PrivateProof({ path }: { path: string }) {
     </p>
   );
 }
+
 export function PostActivity({ postId }: { postId: string }) {
   const { user, requireUser, run } = useMarket();
   const [open, setOpen] = useState(false);
