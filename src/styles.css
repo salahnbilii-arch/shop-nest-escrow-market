@@ -1096,7 +1096,16 @@ label {
   border: 1px solid var(--border);
   border-radius: 16px 16px 0 0;
 }
-.podium > div:nth-child(2) {
+.podium-1 {
+  order: 2;
+}
+.podium-2 {
+  order: 1;
+}
+.podium-3 {
+  order: 3;
+}
+.podium > div.podium-1 {
   padding-top: 50px;
   border-color: var(--gold);
 }

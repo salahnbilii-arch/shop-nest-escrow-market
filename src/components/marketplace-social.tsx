@@ -46,11 +46,22 @@ export function SellerBadges({ sellerId }: { sellerId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("seller_badges", { target_seller: sellerId });
       if (error) throw error;
-      return data as { instant: boolean; trusted: boolean };
+      return data as { instant: boolean; trusted: boolean; finished: number };
     },
   });
   return (
     <div className="flex flex-wrap gap-2 mt-3">
+      {badges.data?.instant ? (
+        <span className="status-pill">
+          <Icon name="admin-34-lightning" />
+          Instant · earned from real delivery history
+        </span>
+      ) : null}
+      <p className="text-xs text-muted-foreground w-full">
+        Instant badge: earned automatically when the average send time over the seller's last 10
+        finished orders is under 30 minutes (minimum 3 orders).
+        {badges.data && !badges.data.instant ? " This seller has not earned it yet." : ""}
+      </p>
       {badges.data?.trusted && (
         <span className="status-pill">
           <Icon name="admin-03-shield-check" />

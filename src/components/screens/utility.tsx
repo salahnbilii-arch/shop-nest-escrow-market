@@ -1,3 +1,4 @@
+import { ProfileFollowing } from "@/components/marketplace-social";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -168,10 +169,10 @@ export function DisputeScreen({ orderId }: { orderId?: string }) {
   const eligible = orders.filter((o) => o.buyer_id === user?.id && ["paid_escrow", "sent"].includes(o.status));
   const order = eligible.find((o) => o.id === (orderId || selected));
   const item = data.listings.find((l) => l.id === order?.listing_id);
-  if (!user) return <Empty title="Sign in to report a problem" text="Open an eligible order to report a delivery problem." icon="admin-15-report-flag" action={false} />;
+  if (!user) return <Empty title="Sign in to report a problem" text="Open an eligible order to report a delivery problem. A written reason is required, and an admin decides within 24 hours." icon="admin-15-report-flag" action={false} />;
   return (
     <>
-      <PageTitle title="Report a" highlight="Problem" subtitle="Your demo payment stays in escrow while the dispute is reviewed" icon="admin-28-dispute-chat" />
+      <PageTitle title="Report a" highlight="Problem" subtitle="A written reason is required. An admin decides every dispute within 24 hours, and your demo payment stays in escrow meanwhile." icon="admin-28-dispute-chat" />
       {!eligible.length ? <Empty title="No eligible orders" text="Only your active purchases can be disputed." icon="admin-08-lock" action={false} /> : (
         <form onSubmit={async (e: FormEvent) => {
           e.preventDefault();
@@ -266,7 +267,7 @@ export function GiftRainScreen() {
       <Panel className="reward-card">
         <Icon name="marketplace-28-trophy" />
         <h2>Weekly $100 Draw</h2>
-        <p>One entrant receives $100 in demo balance every Sunday within 23:00–23:59 UTC.</p>
+        <p>Weekly $100 Draw: one entrant receives $100 in demo balance every Sunday within 23:00–23:59 UTC.</p>
         <strong className="text-2xl"><Countdown until={nextSundayDraw().toISOString()} /></strong>
         <Button variant="outline" className="full-button mt-4" disabled={busy || weeklyEntered} onClick={() => enter("weekly_draw")}>{weeklyEntered ? "Entered this week" : "Enter the weekly draw"}</Button>
       </Panel>
@@ -280,13 +281,13 @@ export function GiftRainScreen() {
 
 export function ValuesScreen() {
   const { data } = useSuspenseQuery(marketplaceQuery);
-  const [game, setGame] = useState("pet-sim");
-  const items = data.listings.filter((l) => l.game_id === game);
+  const [game, setGame] = useState("all");
+  const items = data.listings.filter((l) => game === "all" || l.game_id === game);
   return (
     <>
-      <PageTitle title="Item" highlight="Values" subtitle="Compare current demo listings across every game" icon="marketplace-07-diamond-gem" />
+      <PageTitle title="Item" highlight="Values" subtitle="Compare current demo listings across every game with listings" icon="marketplace-07-diamond-gem" />
       <label htmlFor="values-game">Game</label>
-      <select id="values-game" value={game} onChange={(e) => setGame(e.target.value)} className="mb-5">{data.games.map((g) => <option value={g.id} key={g.id}>{g.name}</option>)}</select>
+      <select id="values-game" value={game} onChange={(e) => setGame(e.target.value)} className="mb-5"><option value="all">All games</option>{data.games.filter((g) => data.listings.some((l) => l.game_id === g.id)).map((g) => <option value={g.id} key={g.id}>{g.name}</option>)}</select>
       <Panel>
         {items.length ? items.map((l) => <Link key={l.id} to="/listing/$id" params={{ id: l.id }} className="rank-row"><img src={listingImage(l)} className="rounded-lg w-11 h-11 object-cover" alt={l.name} /><span>{l.name}{l.quantity <= 0 ? " · Sold out" : ""}</span><b className="money text-primary">{money(l.price_cents)}</b></Link>) : <p className="text-muted-foreground">No values listed for this game yet.</p>}
       </Panel>
@@ -300,8 +301,34 @@ export function CreatorsScreen() {
   return (
     <>
       <PageTitle title="Meet the" highlight="Creators" subtitle="Follow original shops and community traders" icon="social-24-creator-star" />
+      <Panel>
+        <h2 className="section-title mb-3">Creator program</h2>
+        <ul className="text-sm text-muted-foreground leading-7 list-disc pl-5">
+          <li>$0.50 per 1,000 views from the US/Europe, $0.30 average, $0.15 from Arab/developing countries.</li>
+          <li>+5% permanent commission on every sale made with your creator code, forever.</li>
+          <li>Minimum withdrawal $10; maximum $100 per withdrawal.</li>
+          <li>Your account must be 30 days old.</li>
+          <li>Cash withdrawals open only when monthly platform sales reach $5,000.</li>
+          <li>The creator fund is 50% of the month's commission; any excess queues to next month.</li>
+          <li>Views are counted 30 days after posting.</li>
+        </ul>
+        <p className="text-xs text-muted-foreground mt-2">Demo mode, no real money is moved.</p>
+      </Panel>
       <div className="creator-directory">{creators.map((p) => <Creator key={p.id} profile={p} />)}</div>
       <Button asChild className="full-button mt-5"><Link to="/dashboard">Open your Creator Dashboard</Link></Button>
+    </>
+  );
+}
+
+export function FollowingScreen() {
+  const { data } = useSuspenseQuery(marketplaceQuery);
+  const { user } = useMarket();
+  if (!user)
+    return <Empty title="Sign in to see who you follow" text="Shops you follow will appear here." icon="social-05-following-person" />;
+  return (
+    <>
+      <PageTitle title="Following" subtitle="Shops you follow on Muvasy" icon="social-05-following-person" />
+      <ProfileFollowing profileId={user.id} profiles={data.profiles} />
     </>
   );
 }

@@ -26,6 +26,7 @@ import { Route as CustomizeRouteImport } from './routes/customize'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DisputeRouteImport } from './routes/dispute'
 import { Route as FeedRouteImport } from './routes/feed'
+import { Route as FollowingRouteImport } from './routes/following'
 import { Route as GiftRainRouteImport } from './routes/gift-rain'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
@@ -128,6 +129,11 @@ const DisputeRoute = DisputeRouteImport.update({
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FollowingRoute = FollowingRouteImport.update({
+  id: '/following',
+  path: '/following',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GiftRainRoute = GiftRainRouteImport.update({
@@ -240,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/dispute': typeof DisputeRoute
   '/feed': typeof FeedRoute
+  '/following': typeof FollowingRoute
   '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
@@ -276,6 +283,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/dispute': typeof DisputeRoute
   '/feed': typeof FeedRoute
+  '/following': typeof FollowingRoute
   '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
@@ -314,6 +322,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/dispute': typeof DisputeRoute
   '/feed': typeof FeedRoute
+  '/following': typeof FollowingRoute
   '/gift-rain': typeof GiftRainRoute
   '/help': typeof HelpRoute
   '/leaderboard': typeof LeaderboardRoute
@@ -353,6 +362,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dispute'
     | '/feed'
+    | '/following'
     | '/gift-rain'
     | '/help'
     | '/leaderboard'
@@ -389,6 +399,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dispute'
     | '/feed'
+    | '/following'
     | '/gift-rain'
     | '/help'
     | '/leaderboard'
@@ -426,6 +437,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dispute'
     | '/feed'
+    | '/following'
     | '/gift-rain'
     | '/help'
     | '/leaderboard'
@@ -464,6 +476,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DisputeRoute: typeof DisputeRoute
   FeedRoute: typeof FeedRoute
+  FollowingRoute: typeof FollowingRoute
   GiftRainRoute: typeof GiftRainRoute
   HelpRoute: typeof HelpRoute
   LeaderboardRoute: typeof LeaderboardRoute
@@ -601,6 +614,13 @@ declare module '@tanstack/react-router' {
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof FeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/following': {
+      id: '/following'
+      path: '/following'
+      fullPath: '/following'
+      preLoaderRoute: typeof FollowingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gift-rain': {
@@ -762,6 +782,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DisputeRoute: DisputeRoute,
   FeedRoute: FeedRoute,
+  FollowingRoute: FollowingRoute,
   GiftRainRoute: GiftRainRoute,
   HelpRoute: HelpRoute,
   LeaderboardRoute: LeaderboardRoute,

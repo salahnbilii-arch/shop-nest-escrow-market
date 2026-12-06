@@ -95,7 +95,7 @@ export function HomeScreen() {
       </Section>
       <Link className="gift-banner" to="/gift-rain">
         <img className="gift-art" src={asset("gift-art")} alt="Glowing gift box" />
-        <div><p>Next Gift Rain in</p><strong><Countdown until={tomorrow.toISOString()} /> <span className="text-sm">— up to 19 $1 demo gifts</span></strong></div>
+        <div><p>Next Gift Rain in</p><strong><Countdown until={tomorrow.toISOString()} /> <span className="text-sm">— 19 × $1 demo gifts</span></strong></div>
         <Icon name="marketplace-04-gift-box" />
       </Link>
       <Link className="gift-banner" to="/gift-rain">
@@ -105,9 +105,9 @@ export function HomeScreen() {
       <Section title="How it works">
         <div className="steps">
           {[
-            { icon: "admin-03-shield-check", title: "1. Buy", text: "Money held in escrow" },
-            { icon: "marketplace-20-package-box", title: "2. Seller sends the item in-game", text: "A safe, personal delivery" },
-            { icon: "admin-18-check-circle", title: "3. Confirm receipt and the seller gets paid", text: "Your item. Their payout." },
+            { icon: "admin-03-shield-check", title: "1. Buy", text: "Demo money held in escrow, no real money" },
+            { icon: "marketplace-20-package-box", title: "2. Seller sends the item in-game", text: "Within 24 hours" },
+            { icon: "admin-18-check-circle", title: "3. Confirm receipt and the seller gets paid", text: "Within 48 hours of delivery" },
           ].map((step) => <div className="step" key={step.title}><Icon name={step.icon} /><div><b>{step.title}</b><p>{step.text}</p></div></div>)}
         </div>
       </Section>

@@ -24,3 +24,16 @@ describe("Muvasy money rules", () => {
     expect(rewardPeriod("weekly_draw", new Date("2026-12-06T12:40:00Z"))).toBe("2026-11-30");
   });
 });
+
+import { canExtendConfirm } from "@/lib/marketplace";
+describe("confirm extension rule", () => {
+  const now = Date.parse("2026-12-06T12:00:00Z");
+  const at = (h: number) => new Date(now + h * 3600000).toISOString();
+  it("allows extending only in the last 12 hours", () => {
+    expect(canExtendConfirm({ status: "sent", confirm_deadline: at(11), confirm_extensions: 0 }, now)).toBe(true);
+    expect(canExtendConfirm({ status: "sent", confirm_deadline: at(13), confirm_extensions: 0 }, now)).toBe(false);
+  });
+  it("allows at most 3 extensions", () => {
+    expect(canExtendConfirm({ status: "sent", confirm_deadline: at(5), confirm_extensions: 3 }, now)).toBe(false);
+  });
+});

@@ -18,7 +18,7 @@ async function readDeadline(orderId: string) {
   if (error) throw new Error(error.message);
   return data.send_deadline;
 }
-export const escrowDeadlines = createWorkflow({
+const escrowDeadlinesV1 = createWorkflow({
   id: "escrow-deadlines",
   version: "v1",
   description:
@@ -71,3 +71,62 @@ export const escrowDeadlines = createWorkflow({
   }
   return { orderId: ctx.input.orderId };
 });
+
+async function readConfirmDeadline(orderId: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("orders")
+    .select("status,confirm_deadline")
+    .eq("id", orderId)
+    .single();
+  if (error) throw new Error(error.message);
+  const extended =
+    data.status === "sent" && !!data.confirm_deadline && new Date(data.confirm_deadline).getTime() > Date.now();
+  return { ...data, extended };
+}
+export const escrowDeadlines = createWorkflow({
+  id: "escrow-deadlines",
+  version: "v2",
+  description:
+    "Enforces the seller sending deadline and buyer confirmation deadline, including buyer extensions, for one escrow order.",
+  input: z.object({ orderId: z.string().uuid() }),
+})
+  .previousVersions([escrowDeadlinesV1])
+  .handler(async (ctx) => {
+    const sendDeadline = await ctx.step("read-send-deadline", () => readDeadline(ctx.input.orderId), {
+      meta: { title: "Read sending deadline", description: "Reads when the seller’s 24-hour sending window ends." },
+    });
+    await ctx.sleepUntil(new Date(sendDeadline).getTime(), {
+      id: "wait-send-deadline",
+      meta: { description: "Waits until the seller’s 24-hour sending window ends." },
+    });
+    let state = await ctx.step("process-send-deadline", () => processDeadline(ctx.input.orderId), {
+      retry: { maxAttempts: 3, backoff: "exponential", baseMs: 1000 },
+      meta: {
+        title: "Refund unsent order",
+        description: `Refunds the buyer when the seller has not marked the order sent; otherwise leaves it unchanged.`,
+      },
+    });
+    // The buyer can extend up to 3 times, so check at most 4 confirmation deadlines.
+    for (let round = 0; round < 4 && state.status === "sent" && state.confirm_deadline; round++) {
+      await ctx.sleepUntil(new Date(state.confirm_deadline).getTime(), {
+        id: `wait-confirm-deadline-${round}`,
+        meta: { description: "Waits until the buyer’s current confirmation window ends (48 hours, plus any extensions)." },
+      });
+      const current = await ctx.step(`read-confirm-deadline-${round}`, () => readConfirmDeadline(ctx.input.orderId), {
+        meta: { title: "Check for extension", description: "Reads whether the buyer extended the confirmation window." },
+      });
+      if (current.extended && current.confirm_deadline) {
+        state = { status: current.status, confirm_deadline: current.confirm_deadline };
+        continue;
+      }
+      state = await ctx.step(`process-confirm-deadline-${round}`, () => processDeadline(ctx.input.orderId), {
+        retry: { maxAttempts: 3, backoff: "exponential", baseMs: 1000 },
+        meta: {
+          title: "Release confirmed payment",
+          description: `Releases payment when the order is still sent after the confirmation window, keeping the 10% seller commission and the Steam 7-day hold.`,
+        },
+      });
+    }
+    return { orderId: ctx.input.orderId };
+  });

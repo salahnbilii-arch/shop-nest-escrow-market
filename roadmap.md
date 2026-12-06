@@ -29,3 +29,11 @@
 - [x] Checkout, chat/dispute, creator dashboard, notifications, feed, creators, values and 404 routes (items 28–34)
 - [x] Leaderboard, unique avatars, item values, shop customization, registration, wallet and help (items 35–40)
 - [x] Verified 28 routes as both guest and signed-in test user, plus posting, comments, sharing, saved entries, messages, checkout, order chat, dispute proof and notifications; seven regression tests pass
+
+## Audit #5 mega-fix
+- [x] Reviews with counts on listings; creator program terms; customize sign-in gate; profile ratings backed by reviews
+- [x] Instant badge rule shown; CashPlus wording with day 20/25/28 alerts; confirm countdown and +48h extend (max 3, last 12h)
+- [x] About/Home demo honesty; 24h/48h wording; dispute 24h decision; Sell $100→$90 and Steam hold; cart grouped per seller
+- [x] Test accounts and wrong-artwork/test listings hidden; descriptions written; Values all games; leaderboard @muvasy #1 with basis
+- [x] Fictional creators show "Not linked yet"; Muvasy's real handles shown
+- [ ] Per-creator banner art and photo avatars for @muvasy, @muvasyshop, @voidtrader — awaiting artwork from the user

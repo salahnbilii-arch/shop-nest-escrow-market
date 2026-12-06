@@ -234,6 +234,7 @@ export function ProfileScreen({ username }: { username: string }) {
   const socialLinks = typeof profile.social_links === "object" && profile.social_links !== null && !Array.isArray(profile.social_links)
     ? profile.social_links as Record<string, string>
     : {};
+  const sellerReviews = data.reviews.filter((r) => r.seller_id === profile.id).length;
   const profileBadges = [
     ...(data.posts.some((p) => p.user_id === profile.id) ? [["Creator", "social-24-creator-star"]] : []),
     ...(profile.verified ? [["VIP", "social-22-vip-badge"]] : []),
@@ -268,7 +269,14 @@ export function ProfileScreen({ username }: { username: string }) {
           [compact(profile.followers_count), "Followers"],
           [compact(profile.following_count), "Following"],
           [compact(profile.sales_count), "Sales"],
-          [Number(profile.rating).toFixed(1), "Rating"],
+          [
+            profile.sales_count > 0 && sellerReviews > 0
+              ? Number(profile.rating).toFixed(1)
+              : "—",
+            profile.sales_count > 0 && sellerReviews > 0
+              ? `Rating · ${sellerReviews} ${sellerReviews === 1 ? "review" : "reviews"}`
+              : "No reviews yet",
+          ],
         ].map(([value, label]) => (
           <div key={label}>
             <strong>{value}</strong>
@@ -325,11 +333,11 @@ export function ProfileScreen({ username }: { username: string }) {
       )}
       <Section title="Linked Accounts">
         <div className="flex flex-wrap gap-2">
-          {["Roblox", "Discord", "YouTube", "TikTok", "Instagram"].map((n) => {
+          {["Roblox", "Discord", "YouTube", "TikTok", "Instagram", "X"].map((n) => {
             const linked = typeof socialLinks[n] === "string";
             return (
               <span className={`game-chip ${linked ? "text-primary" : "text-muted-foreground"}`} key={n}>
-                {n} · {linked ? <><Check size={12} /> Linked</> : "Not linked"}
+                {n} · {linked ? <><Check size={12} /> {handleOf(socialLinks[n] ?? "")}</> : "Not linked yet"}
               </span>
             );
           })}
@@ -385,7 +393,7 @@ export function FeedScreen() {
         </div>
         <p className="scroll-hint">Scroll sideways for more creators →</p>
       </Section>
-      {data.posts.map((p) => {
+      {data.posts.filter((p) => data.profiles.some((pr) => pr.id === p.user_id)).map((p) => {
         const profile = data.profiles.find((pr) => pr.id === p.user_id);
         const related = data.listings.find((l) => l.seller_id === p.user_id && l.quantity > 0) ?? data.listings.find((l) => l.quantity > 0);
         return (
@@ -639,11 +647,11 @@ export function LeaderboardScreen() {
   const [tab, setTab] = useState("Creators");
   const [game, setGame] = useState("pet-sim");
   const profiles = [...data.profiles]
-    .filter((p) => !p.flagged && p.sales_count > 0)
+    .filter((p) => !p.flagged && (tab === "Creators" || p.sales_count > 0))
     .sort((a, b) =>
       tab === "Creators" ? b.followers_count - a.followers_count : b.sales_count - a.sales_count,
     );
-  const podium = [profiles[1], profiles[0], profiles[2]];
+  const podium = [profiles[0], profiles[1], profiles[2]];
   return (
     <>
       <PageTitle
@@ -653,18 +661,23 @@ export function LeaderboardScreen() {
         icon="marketplace-28-trophy"
       />
       <Tabs tabs={["Creators", "Traders"]} active={tab} onChange={setTab} />
+      <p className="text-xs text-muted-foreground mb-4">
+        {tab === "Creators"
+          ? "Creators are ranked by followers, including the official @muvasy account."
+          : "Traders are ranked by completed sales."}
+      </p>
       <div className="podium">
         {podium.map(
           (p, i) =>
             p && (
-              <div key={p.id}>
+              <div key={p.id} className={`podium-${i + 1}`}>
                 <Icon
-                  name={i === 1 ? "marketplace-28-trophy" : "marketplace-29-gold-medal"}
+                  name={i === 0 ? "marketplace-28-trophy" : "marketplace-29-gold-medal"}
                   className="mx-auto mb-3"
                 />
                 <Avatar name={p.avatar_key} />
                 <h3>@{p.username}</h3>
-                <b className={i === 1 ? "text-gold" : "text-muted-foreground"}>#{[2, 1, 3][i]}</b>
+                <b className={i === 0 ? "text-gold" : "text-muted-foreground"}>#{i + 1}</b>
                 <p className="text-xs text-muted-foreground mt-2">
                   {compact(tab === "Creators" ? p.followers_count : p.sales_count)}{" "}
                   {tab === "Creators" ? "followers" : "sales"}
@@ -945,6 +958,13 @@ export function CustomizeScreen() {
           }
         });
   }, [user]);
+  if (!user)
+    return (
+      <Empty
+        title="Sign in to customize your shop"
+        text="Choose from Emerald, Royal, Neon, Ocean and Ember themes once you are signed in."
+      />
+    );
   return (
     <div>
       <PageTitle
@@ -1238,11 +1258,11 @@ export function InfoScreen({ kind }: { kind: "about" | "terms" | "help" }) {
   const content = {
     about: {
       title: "About Muvasy",
-      intro: "A community marketplace for game-item collectors and traders.",
+      intro: "A community marketplace for game-item collectors and traders. Muvasy is currently a demonstration marketplace. No real money is moved.",
       sections: [
         [
           "Trade with confidence",
-          "Payments are held in escrow while the seller delivers. Your purchase stays protected until confirmation.",
+          "Muvasy is currently a demonstration marketplace. No real money is moved. Demo payments are held in escrow: the seller has 24 hours to send and the buyer has 48 hours to confirm delivery.",
         ],
         [
           "Built around people",
@@ -1260,7 +1280,7 @@ export function InfoScreen({ kind }: { kind: "about" | "terms" | "help" }) {
         ],
         [
           "Fair trading",
-          "Sellers have 24 hours to send. Buyers have 48 hours to confirm delivery. A disputed order stays protected until a decision.",
+          "Sellers have 24 hours to send. Buyers have 48 hours to confirm delivery. A dispute requires a written reason, and an admin decides it within 24 hours. The order stays protected until the decision.",
         ],
         [
           "Fees",
@@ -1286,7 +1306,7 @@ export function InfoScreen({ kind }: { kind: "about" | "terms" | "help" }) {
         ],
         [
           "Something went wrong?",
-          "Open your order chat and choose Report a problem. Describe what happened to open a dispute.",
+          "Open your order chat and choose Report a problem. Write the reason for the dispute; an admin reviews the evidence and decides within 24 hours.",
         ],
       ],
     },
@@ -1302,4 +1322,9 @@ export function InfoScreen({ kind }: { kind: "about" | "terms" | "help" }) {
       ))}
     </>
   );
+}
+
+function handleOf(link: string) {
+  const m = link.match(/@[\w.-]+/);
+  return m ? m[0] : link.replace(/^https?:\/\/(www\.)?/, "");
 }
