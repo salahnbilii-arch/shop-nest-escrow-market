@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Star, Trash2, Info, Plus, Check, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ import { asset } from "@/lib/assets";
 import { listingImage } from "@/lib/listing-image";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { SellerBadges, SavedReviews, ReviewForm } from "@/components/marketplace-social";
+import { SellerBadges, SavedReviews, ReviewForm, savedReviewsQuery } from "@/components/marketplace-social";
 import { checkoutCart } from "@/lib/marketplace.functions";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from "recharts";
 const chartData = Array.from({ length: 30 }, (_, i) => ({
@@ -421,11 +421,13 @@ export function ListingScreen({ id }: { id: string }) {
   const [tab, setTab] = useState("Description");
   const [offerOpen, setOfferOpen] = useState(false);
   const [offer, setOffer] = useState("");
+  const reviews = useQuery(savedReviewsQuery(item?.id));
   if (!item) return <Empty title="Item not found" text="This listing is no longer available." />;
   const seller = data.profiles.find((p) => p.id === item.seller_id);
   const game = data.games.find((g) => g.id === item.game_id);
   const image = listingImage(item);
-  const listingReviews = data.reviews.filter((r) => r.listing_id === item.id).length;
+  const listingReviews =
+    reviews.data?.length ?? data.reviews.filter((r) => r.listing_id === item.id).length;
   return (
     <>
       <img className="detail-art" src={image} alt={item.name} />

@@ -4,9 +4,9 @@
 - [x] Creator program terms visible on /creators — browser-verified existing figures and rules
 - [x] Sell price field holds 99.99 and rounds edits at input — browser-verified existing behavior
 - [x] Steam games show the 7-day payout hold before publishing — browser-verified existing behavior
-- [ ] Make every listing review count match its written reviews
-- [ ] Show equal-sales traders as tied with deterministic ordering
-- [ ] Clean Values intro; browser-verify followed-shops spacing and full wallet rule
+- [x] Make every listing review count match its written reviews — browser-verified on Titanic Golden Cat and Dark Blade
+- [x] Show equal-sales traders as tied with deterministic ordering — both 980-sale traders show #2
+- [x] Clean Values intro; browser-verified "7 public followed shops" and full wallet rule at 390px and 320px
 
 ## Five remaining corrections
 - [ ] Production Lovable badge removal — platform setting refused: editor role on Pro or higher required

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Bell, Star } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -72,6 +72,22 @@ export function SellerBadges({ sellerId }: { sellerId: string }) {
   );
 }
 
+export function savedReviewsQuery(listingId?: string, sellerId?: string) {
+  return queryOptions({
+    queryKey: ["reviews", listingId, sellerId],
+    enabled: Boolean(listingId || sellerId),
+    queryFn: async () => {
+      let query = supabase.from("reviews").select("id,stars,body,created_at,is_demo");
+      if (listingId) query = query.eq("listing_id", listingId);
+      else if (sellerId) query = query.eq("seller_id", sellerId);
+      else return [];
+      const { data, error } = await query.order("created_at", { ascending: false }).limit(30);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 export function SavedReviews({
   listingId,
   sellerId,
@@ -81,17 +97,7 @@ export function SavedReviews({
   sellerId?: string;
   seller?: Profile;
 }) {
-  const reviews = useQuery({
-    queryKey: ["reviews", listingId, sellerId],
-    queryFn: async () => {
-      let query = supabase.from("reviews").select("id,stars,body,created_at,is_demo");
-      if (listingId) query = query.eq("listing_id", listingId);
-      else if (sellerId) query = query.eq("seller_id", sellerId);
-      const { data, error } = await query.order("created_at", { ascending: false }).limit(30);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const reviews = useQuery(savedReviewsQuery(listingId, sellerId));
   const content = (
     <>
       {seller && (
