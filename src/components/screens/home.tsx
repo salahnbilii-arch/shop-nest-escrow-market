@@ -98,6 +98,10 @@ export function HomeScreen() {
         <div><p>Next Gift Rain in</p><strong><Countdown until={tomorrow.toISOString()} /> <span className="text-sm">— up to 19 $1 demo gifts</span></strong></div>
         <Icon name="marketplace-04-gift-box" />
       </Link>
+      <Link className="gift-banner" to="/gift-rain">
+        <Icon name="marketplace-28-trophy" />
+        <div><p>Next Weekly $100 Draw in</p><strong><Countdown until={nextWeeklyDraw().toISOString()} /> <span className="text-sm">— Sundays 23:00 UTC</span></strong></div>
+      </Link>
       <Section title="How it works">
         <div className="steps">
           {[
@@ -119,4 +123,12 @@ export function HomeScreen() {
       </Section>
     </>
   );
+}
+
+function nextWeeklyDraw() {
+  const d = new Date();
+  d.setUTCHours(23, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7));
+  if (d.getTime() <= Date.now()) d.setUTCDate(d.getUTCDate() + 7);
+  return d;
 }

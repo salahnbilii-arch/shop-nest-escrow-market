@@ -32,6 +32,7 @@ import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as SellRouteImport } from './routes/sell'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -40,6 +41,7 @@ import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as ChatIndexRouteImport } from './routes/chat.index'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
 import { Route as ListingIdRouteImport } from './routes/listing.$id'
+import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as ApiPublicListingImageIdRouteImport } from './routes/api.public.listing-image.$id'
 import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
@@ -158,6 +160,11 @@ const OrdersRoute = OrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SellRoute = SellRouteImport.update({
   id: '/sell',
   path: '/sell',
@@ -198,6 +205,11 @@ const ListingIdRoute = ListingIdRouteImport.update({
   path: '/listing/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicListingImageIdRoute = ApiPublicListingImageIdRouteImport.update({
   id: '/api/public/listing-image/$id',
   path: '/api/public/listing-image/$id',
@@ -234,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
+  '/search': typeof SearchRoute
   '/sell': typeof SellRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
@@ -241,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/chat/': typeof ChatIndexRoute
   '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -268,6 +282,7 @@ export interface FileRoutesByTo {
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
+  '/search': typeof SearchRoute
   '/sell': typeof SellRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
@@ -275,6 +290,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/chat': typeof ChatIndexRoute
   '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -304,6 +320,7 @@ export interface FileRoutesById {
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRoute
+  '/search': typeof SearchRoute
   '/sell': typeof SellRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
@@ -311,6 +328,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/chat/$id': typeof ChatIdRoute
   '/listing/$id': typeof ListingIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/chat/': typeof ChatIndexRoute
   '/api/public/listing-image/$id': typeof ApiPublicListingImageIdRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
@@ -341,6 +359,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/notifications'
     | '/orders'
+    | '/search'
     | '/sell'
     | '/shop'
     | '/terms'
@@ -348,6 +367,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/profile/$username'
     | '/chat/'
     | '/api/public/listing-image/$id'
     | '/api/workflows/$workflowId/steps'
@@ -375,6 +395,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/notifications'
     | '/orders'
+    | '/search'
     | '/sell'
     | '/shop'
     | '/terms'
@@ -382,6 +403,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/profile/$username'
     | '/chat'
     | '/api/public/listing-image/$id'
     | '/api/workflows/$workflowId/steps'
@@ -410,6 +432,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/notifications'
     | '/orders'
+    | '/search'
     | '/sell'
     | '/shop'
     | '/terms'
@@ -417,6 +440,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/chat/$id'
     | '/listing/$id'
+    | '/profile/$username'
     | '/chat/'
     | '/api/public/listing-image/$id'
     | '/api/workflows/$workflowId/steps'
@@ -446,12 +470,14 @@ export interface RootRouteChildren {
   MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRoute
   OrdersRoute: typeof OrdersRoute
+  SearchRoute: typeof SearchRoute
   SellRoute: typeof SellRoute
   ShopRoute: typeof ShopRoute
   TermsRoute: typeof TermsRoute
   ValuesRoute: typeof ValuesRoute
   WalletRoute: typeof WalletRoute
   ListingIdRoute: typeof ListingIdRoute
+  ProfileUsernameRoute: typeof ProfileUsernameRoute
   ApiPublicListingImageIdRoute: typeof ApiPublicListingImageIdRoute
   ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
@@ -619,6 +645,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sell': {
       id: '/sell'
       path: '/sell'
@@ -675,6 +708,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/$username': {
+      id: '/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof ProfileUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/listing-image/$id': {
       id: '/api/public/listing-image/$id'
       path: '/api/public/listing-image/$id'
@@ -728,12 +768,14 @@ const rootRouteChildren: RootRouteChildren = {
   MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRoute,
   OrdersRoute: OrdersRoute,
+  SearchRoute: SearchRoute,
   SellRoute: SellRoute,
   ShopRoute: ShopRoute,
   TermsRoute: TermsRoute,
   ValuesRoute: ValuesRoute,
   WalletRoute: WalletRoute,
   ListingIdRoute: ListingIdRoute,
+  ProfileUsernameRoute: ProfileUsernameRoute,
   ApiPublicListingImageIdRoute: ApiPublicListingImageIdRoute,
   ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }

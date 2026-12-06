@@ -767,6 +767,14 @@ export function CreatorScreen() {
         86400000,
     ),
   );
+  if (!user)
+    return (
+      <Panel className="text-center">
+        <h1 className="text-xl font-bold">Sign in to view your Creator Dashboard</h1>
+        <p className="mt-2 text-muted-foreground">Your creator code, views and earnings are private to your account.</p>
+        <Button className="full-button mt-4" onClick={() => requireUser()}>Sign in</Button>
+      </Panel>
+    );
   return (
     <>
       <PageTitle

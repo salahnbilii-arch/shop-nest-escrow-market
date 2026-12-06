@@ -346,7 +346,11 @@ export function SellScreen() {
               max="10000"
               step="0.01"
               value={price}
-              onChange={(e) => setPrice(normalizeSellPrice(e.target.value))}
+              onChange={(e) => {
+                const next = normalizeSellPrice(e.target.value);
+                if (next !== e.target.value) e.target.value = next;
+                setPrice(next);
+              }}
               onBlur={() => {
                 if (price && Number.isFinite(Number(price))) {
                   setPrice((Math.round((Number(price) + Number.EPSILON) * 100) / 100).toFixed(2));
