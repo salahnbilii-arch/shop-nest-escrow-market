@@ -1,0 +1,441 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "0.0.0-dev.70",
+  "workflowId": "escrow-deadlines",
+  "description": "Enforces the seller sending deadline and buyer confirmation deadline, including buyer extensions, for one escrow order.",
+  "workflowVersion": "v2",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "orderId": {
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "orderId"
+    ],
+    "type": "object"
+  },
+  "triggers": [],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": false,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Read sending deadline",
+        "step": {
+          "stepId": "read-send-deadline",
+          "description": "Reads when the seller’s 24-hour sending window ends.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-1",
+        "label": "Dynamic sleepUntil timestamps are not supported yet",
+        "unknown": {}
+      },
+      {
+        "id": "node-2",
+        "label": "Refund unsent order",
+        "step": {
+          "stepId": "process-send-deadline",
+          "description": "Refunds the buyer when the seller has not marked the order sent; otherwise leaves it unchanged.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-3",
+        "label": "The order is still awaiting buyer confirmation (round 1)",
+        "branch": {
+          "branchId": "confirm-round-0",
+          "condition": "!done && state.status === \"sent\" && state.confirm_deadline",
+          "description": "The order is still awaiting buyer confirmation (round 1)"
+        }
+      },
+      {
+        "id": "node-4",
+        "label": "Dynamic sleepUntil timestamps are not supported yet",
+        "unknown": {}
+      },
+      {
+        "id": "node-5",
+        "label": "Check for extension",
+        "step": {
+          "stepId": "read-confirm-deadline-0",
+          "description": "Reads whether the buyer extended the confirmation window.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-6",
+        "label": "The buyer did not extend the window",
+        "branch": {
+          "branchId": "not-extended-0",
+          "condition": "current0.extended && current0.confirm_deadline",
+          "description": "The buyer did not extend the window"
+        }
+      },
+      {
+        "id": "node-7",
+        "label": "Release confirmed payment",
+        "step": {
+          "stepId": "process-confirm-deadline-0",
+          "description": "Releases payment when the order is still sent after the confirmation window, keeping the 10% seller commission and the Steam 7-day hold.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-8",
+        "label": "The order is still awaiting buyer confirmation (round 2)",
+        "branch": {
+          "branchId": "confirm-round-1",
+          "condition": "!done && state.status === \"sent\" && state.confirm_deadline",
+          "description": "The order is still awaiting buyer confirmation (round 2)"
+        }
+      },
+      {
+        "id": "node-9",
+        "label": "Dynamic sleepUntil timestamps are not supported yet",
+        "unknown": {}
+      },
+      {
+        "id": "node-10",
+        "label": "Check for extension",
+        "step": {
+          "stepId": "read-confirm-deadline-1",
+          "description": "Reads whether the buyer extended the confirmation window.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-11",
+        "label": "The buyer did not extend the window",
+        "branch": {
+          "branchId": "not-extended-1",
+          "condition": "current1.extended && current1.confirm_deadline",
+          "description": "The buyer did not extend the window"
+        }
+      },
+      {
+        "id": "node-12",
+        "label": "Release confirmed payment",
+        "step": {
+          "stepId": "process-confirm-deadline-1",
+          "description": "Releases payment when the order is still sent after the confirmation window, keeping the 10% seller commission and the Steam 7-day hold.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-13",
+        "label": "The order is still awaiting buyer confirmation (round 3)",
+        "branch": {
+          "branchId": "confirm-round-2",
+          "condition": "!done && state.status === \"sent\" && state.confirm_deadline",
+          "description": "The order is still awaiting buyer confirmation (round 3)"
+        }
+      },
+      {
+        "id": "node-14",
+        "label": "Dynamic sleepUntil timestamps are not supported yet",
+        "unknown": {}
+      },
+      {
+        "id": "node-15",
+        "label": "Check for extension",
+        "step": {
+          "stepId": "read-confirm-deadline-2",
+          "description": "Reads whether the buyer extended the confirmation window.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-16",
+        "label": "The buyer did not extend the window",
+        "branch": {
+          "branchId": "not-extended-2",
+          "condition": "current2.extended && current2.confirm_deadline",
+          "description": "The buyer did not extend the window"
+        }
+      },
+      {
+        "id": "node-17",
+        "label": "Release confirmed payment",
+        "step": {
+          "stepId": "process-confirm-deadline-2",
+          "description": "Releases payment when the order is still sent after the confirmation window, keeping the 10% seller commission and the Steam 7-day hold.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-18",
+        "label": "The order is still awaiting buyer confirmation (round 4)",
+        "branch": {
+          "branchId": "confirm-round-3",
+          "condition": "!done && state.status === \"sent\" && state.confirm_deadline",
+          "description": "The order is still awaiting buyer confirmation (round 4)"
+        }
+      },
+      {
+        "id": "node-19",
+        "label": "Dynamic sleepUntil timestamps are not supported yet",
+        "unknown": {}
+      },
+      {
+        "id": "node-20",
+        "label": "Check for extension",
+        "step": {
+          "stepId": "read-confirm-deadline-3",
+          "description": "Reads whether the buyer extended the confirmation window.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-21",
+        "label": "The buyer did not extend the window",
+        "branch": {
+          "branchId": "not-extended-3",
+          "condition": "current3.extended && current3.confirm_deadline",
+          "description": "The buyer did not extend the window"
+        }
+      },
+      {
+        "id": "node-22",
+        "label": "Release confirmed payment",
+        "step": {
+          "stepId": "process-confirm-deadline-3",
+          "description": "Releases payment when the order is still sent after the confirmation window, keeping the 10% seller commission and the Steam 7-day hold.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "node-0",
+        "target": "node-1",
+        "order": {}
+      },
+      {
+        "source": "node-1",
+        "target": "node-2",
+        "order": {}
+      },
+      {
+        "source": "node-2",
+        "target": "node-3",
+        "order": {}
+      },
+      {
+        "source": "node-3",
+        "target": "node-4",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-4",
+        "target": "node-5",
+        "order": {}
+      },
+      {
+        "source": "node-5",
+        "target": "node-6",
+        "order": {}
+      },
+      {
+        "source": "node-6",
+        "target": "node-7",
+        "branch": {
+          "outcome": false
+        }
+      },
+      {
+        "source": "node-6",
+        "target": "node-8",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-7",
+        "target": "node-8",
+        "order": {}
+      },
+      {
+        "source": "node-3",
+        "target": "node-8",
+        "branch": {
+          "outcome": false
+        }
+      },
+      {
+        "source": "node-8",
+        "target": "node-9",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-9",
+        "target": "node-10",
+        "order": {}
+      },
+      {
+        "source": "node-10",
+        "target": "node-11",
+        "order": {}
+      },
+      {
+        "source": "node-11",
+        "target": "node-12",
+        "branch": {
+          "outcome": false
+        }
+      },
+      {
+        "source": "node-11",
+        "target": "node-13",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-12",
+        "target": "node-13",
+        "order": {}
+      },
+      {
+        "source": "node-8",
+        "target": "node-13",
+        "branch": {
+          "outcome": false
+        }
+      },
+      {
+        "source": "node-13",
+        "target": "node-14",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-14",
+        "target": "node-15",
+        "order": {}
+      },
+      {
+        "source": "node-15",
+        "target": "node-16",
+        "order": {}
+      },
+      {
+        "source": "node-16",
+        "target": "node-17",
+        "branch": {
+          "outcome": false
+        }
+      },
+      {
+        "source": "node-16",
+        "target": "node-18",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-17",
+        "target": "node-18",
+        "order": {}
+      },
+      {
+        "source": "node-13",
+        "target": "node-18",
+        "branch": {
+          "outcome": false
+        }
+      },
+      {
+        "source": "node-18",
+        "target": "node-19",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-19",
+        "target": "node-20",
+        "order": {}
+      },
+      {
+        "source": "node-20",
+        "target": "node-21",
+        "order": {}
+      },
+      {
+        "source": "node-21",
+        "target": "node-22",
+        "branch": {
+          "outcome": false
+        }
+      }
+    ],
+    "diagnostics": [
+      "Dynamic sleepUntil timestamps are not supported yet"
+    ]
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}

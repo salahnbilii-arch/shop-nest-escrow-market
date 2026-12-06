@@ -119,6 +119,6 @@
       "Dynamic sleepUntil timestamps are not supported yet"
     ]
   },
-  "current": true,
+  "current": false,
   "routePath": "/api/workflows"
 }
