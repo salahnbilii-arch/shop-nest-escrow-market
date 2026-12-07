@@ -39,3 +39,4 @@ use the editor.
 - Read wallet totals from the protected aggregate function rather than summing paginated history; history limits must not change balances.
 - Store seller-uploaded images in private storage and serve only publicly referenced listing images through a read-only media endpoint; unlisted files must remain private.
 - Resolve the legacy shop alias after browser authentication using the current profile username; SSR has no browser session.
+- Every money field uses the shared MoneyInput, which keeps the full typed digits and rounds once to cents; per-keystroke rounding compounds errors (99.989… → 100.08).
