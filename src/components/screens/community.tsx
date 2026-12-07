@@ -25,6 +25,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 import { PriceChart } from "./commerce";
+import { MoneyInput } from "@/components/marketplace-ui";
+import { savedReviewsQuery } from "@/components/marketplace-social";
 import {
   SavedReviews,
   ProfileFollowing,
@@ -229,12 +231,13 @@ export function ProfileScreen({ username }: { username: string }) {
       return data;
     },
   });
+  const profileReviews = useQuery(savedReviewsQuery(undefined, profile?.id));
   if (!profile)
     return <Empty title="Profile not found" text="This player has not joined Muvasy yet." />;
   const socialLinks = typeof profile.social_links === "object" && profile.social_links !== null && !Array.isArray(profile.social_links)
     ? profile.social_links as Record<string, string>
     : {};
-  const sellerReviews = data.reviews.filter((r) => r.seller_id === profile.id).length;
+  const sellerReviews = profileReviews.data?.length ?? data.reviews.filter((r) => r.seller_id === profile.id).length;
   const profileBadges = [
     ...(data.posts.some((p) => p.user_id === profile.id) ? [["Creator", "social-24-creator-star"]] : []),
     ...(profile.verified ? [["VIP", "social-22-vip-badge"]] : []),
@@ -909,14 +912,10 @@ export function CreatorScreen() {
         </details>
       </Panel>
       <label htmlFor="creator-withdraw">Withdrawal amount · $10–$100</label>
-      <input
+      <MoneyInput
         id="creator-withdraw"
-        type="number"
-        min="10"
-        max="100"
-        step=".01"
         value={withdrawAmount}
-        onChange={(e) => setWithdrawAmount(e.target.value)}
+        onValueChange={setWithdrawAmount}
       />
       <Button
         className="full-button mt-3"

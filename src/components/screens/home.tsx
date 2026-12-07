@@ -82,6 +82,7 @@ export function HomeScreen() {
               <input id="home-new-game" required value={newGame} onChange={(e) => setNewGame(e.target.value)} placeholder="Game name" />
               <label htmlFor="home-platform" className="mt-3">Platform</label>
               <select id="home-platform" value={platform} onChange={(e) => setPlatform(e.target.value)}><option>Roblox</option><option>Steam</option><option>Other</option></select>
+              {platform === "Steam" && <p className="text-gold text-xs mt-3" role="note">Steam 7-day payout hold: your earnings unlock 7 days after the buyer confirms.</p>}
               <Button type="submit" className="mt-4"><Check />Add game</Button>
             </form>
           </Panel>

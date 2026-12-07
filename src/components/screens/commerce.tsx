@@ -1,3 +1,4 @@
+import { MoneyInput } from "@/components/marketplace-ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -136,15 +137,12 @@ export function BrowseScreen({
         <p className="text-muted-foreground text-xs">{items.length} listings</p>
         <div className="max-price-field">
           <label htmlFor="max-price">Max price ($)</label>
-          <input
+          <MoneyInput
             id="max-price"
             aria-label="Max price ($)"
-            type="number"
-            min="0"
-            step="0.01"
             placeholder="99.99"
             value={max}
-            onChange={(e) => setMax(e.target.value)}
+            onValueChange={setMax}
           />
         </div>
       </div>
@@ -518,12 +516,10 @@ export function ListingScreen({ id }: { id: string }) {
             Your offer · {money(Math.ceil(item.price_cents * 0.4))}–{money(item.price_cents)}
           </label>
           <div className="chat-input">
-            <input
+            <MoneyInput
               id="offer"
-              type="number"
-              step=".01"
               value={offer}
-              onChange={(e) => setOffer(e.target.value)}
+              onValueChange={setOffer}
               placeholder="Offer in USD"
             />
             <Button
@@ -986,14 +982,10 @@ export function WalletScreen() {
       </div>
       <Panel>
         <label htmlFor="wallet-amount">Amount in USD</label>
-        <input
+        <MoneyInput
           id="wallet-amount"
-          type="number"
-          min="0.01"
-          max="1000"
-          step="0.01"
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onValueChange={setAmount}
         />
         <div className="summary-row mt-3">
           <span>Move {money(cents)}</span>

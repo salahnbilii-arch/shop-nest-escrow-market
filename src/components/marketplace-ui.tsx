@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode, type InputHTMLAttributes } from "react";
+import { normalizeSellPrice } from "@/lib/marketplace";
 import {
   ArrowDown,
   ArrowRight,
@@ -514,3 +515,28 @@ export function ShareButton() {
 }
 
 export { Copy };
+
+/** Money field whose value is always a clean string with at most 2 decimals. */
+export function MoneyInput({
+  value,
+  onValueChange,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & {
+  value: string;
+  onValueChange: (v: string) => void;
+}) {
+  return (
+    <input
+      {...rest}
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      value={value}
+      onChange={(e) => {
+        const next = normalizeSellPrice(e.target.value.replace(/[^0-9.]/g, ""));
+        if (next !== e.target.value) e.target.value = next;
+        onValueChange(next);
+      }}
+    />
+  );
+}
