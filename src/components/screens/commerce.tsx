@@ -184,6 +184,10 @@ export function SellScreen() {
     e.preventDefault();
     const u = requireUser();
     if (!u) return;
+    if (cents < 1 || cents > 1_000_000) {
+      toast.error("Enter a price from $0.01 to $10,000");
+      return;
+    }
     if (!file) {
       toast.error("Upload an item image first");
       return;
@@ -262,7 +266,7 @@ export function SellScreen() {
           <select id="sell-game" value={game} onChange={(e) => setGame(e.target.value)}>
             {data.games.map((g) => (
               <option key={g.id} value={g.id}>
-                {g.name}
+                {g.platform === "Steam" ? `${g.name} (Steam)` : g.name}
               </option>
             ))}
           </select>
@@ -284,6 +288,11 @@ export function SellScreen() {
               <option>Steam</option>
               <option>Other</option>
             </select>
+            {platform === "Steam" && (
+              <p className="text-gold text-xs mt-2" role="status">
+                Steam 7-day payout hold: your earnings unlock 7 days after the buyer confirms.
+              </p>
+            )}
             <Button
               className="mt-3"
               type="button"
@@ -341,13 +350,20 @@ export function SellScreen() {
             <input
               required
               id="price"
-              type="number"
-              min="0.01"
-              max="10000"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              pattern={"\\d{1,5}(\\.\\d{1,2})?"}
+              title="A price from 0.01 to 10000 with up to 2 decimals"
               value={price}
               onChange={(e) => {
-                const next = normalizeSellPrice(e.target.value);
+                const typed = e.target.value.replace(/[^0-9.]/g, "");
+                // A single extra keystroke past 2 decimals is ignored; pasted long values are rounded.
+                const extraDigit =
+                  typed.length === price.length + 1 &&
+                  typed.startsWith(price) &&
+                  (typed.split(".")[1]?.length ?? 0) > 2;
+                const next = extraDigit ? price : normalizeSellPrice(typed);
                 if (next !== e.target.value) e.target.value = next;
                 setPrice(next);
               }}
@@ -426,8 +442,7 @@ export function ListingScreen({ id }: { id: string }) {
   const seller = data.profiles.find((p) => p.id === item.seller_id);
   const game = data.games.find((g) => g.id === item.game_id);
   const image = listingImage(item);
-  const listingReviews =
-    reviews.data?.length ?? data.reviews.filter((r) => r.listing_id === item.id).length;
+  const listingReviews = reviews.data?.length ?? 0;
   return (
     <>
       <img className="detail-art" src={image} alt={item.name} />

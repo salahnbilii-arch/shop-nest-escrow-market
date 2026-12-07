@@ -1,8 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ListingScreen } from "@/components/screens/commerce";
 import { marketplaceQuery, head } from "@/lib/marketplace";
+import { savedReviewsQuery } from "@/components/marketplace-social";
 export const Route = createFileRoute("/listing/$id")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(marketplaceQuery),
+  loader: async ({ context, params }) => {
+    const [market] = await Promise.all([
+      context.queryClient.ensureQueryData(marketplaceQuery),
+      // Load written reviews before render so every review count on the page matches.
+      context.queryClient.ensureQueryData(savedReviewsQuery(params.id)).catch(() => []),
+    ]);
+    return market;
+  },
   head: ({ loaderData, params }) =>
     head(
       loaderData?.listings.find((l) => l.id === params.id)?.name ?? "Game item",
