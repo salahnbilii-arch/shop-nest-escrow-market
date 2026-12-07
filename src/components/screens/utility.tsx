@@ -274,7 +274,7 @@ export function GiftRainScreen() {
       <Section title="Recent demo prizes">
         {winners.data?.length ? winners.data.map((w) => <div className="summary-row border-b" key={w.id}><span>{w.kind === "gift_rain" ? "Gift Rain" : "Weekly draw"} · {w.period}</span><b className="money text-primary">{money(w.amount_cents)}</b></div>) : <p className="text-muted-foreground">No prizes have been drawn yet.</p>}
       </Section>
-      <p className="text-xs text-muted-foreground">Scheduled draws run only after the app is published. Each account gets one entry per period.</p>
+      <p className="text-xs text-muted-foreground">Each account gets one entry per period.</p>
     </>
   );
 }
@@ -287,7 +287,7 @@ export function ValuesScreen() {
     <>
       <PageTitle title="Item" highlight="Values" subtitle="Compare current prices for demo listings in every game with available items" icon="marketplace-07-diamond-gem" />
       <label htmlFor="values-game">Game</label>
-      <select id="values-game" value={game} onChange={(e) => setGame(e.target.value)} className="mb-5"><option value="all">All games</option>{data.games.filter((g) => data.listings.some((l) => l.game_id === g.id)).map((g) => <option value={g.id} key={g.id}>{g.name}</option>)}</select>
+      <select id="values-game" value={game} onChange={(e) => setGame(e.target.value)} className="mb-5"><option value="all">All games</option>{data.games.map((g) => <option value={g.id} key={g.id}>{g.platform === "Steam" ? `${g.name} (Steam)` : g.name}</option>)}</select>
       <Panel>
         {items.length ? items.map((l) => <Link key={l.id} to="/listing/$id" params={{ id: l.id }} className="rank-row"><img src={listingImage(l)} className="rounded-lg w-11 h-11 object-cover" alt={l.name} /><span>{l.name}{l.quantity <= 0 ? " · Sold out" : ""}</span><b className="money text-primary">{money(l.price_cents)}</b></Link>) : <p className="text-muted-foreground">No values listed for this game yet.</p>}
       </Panel>

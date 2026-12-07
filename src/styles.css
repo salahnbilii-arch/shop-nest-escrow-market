@@ -239,7 +239,7 @@ label {
 }
 .app-body {
   display: grid;
-  grid-template-columns: 174px minmax(0, 1fr);
+  grid-template-columns: 196px minmax(0, 1fr);
 }
 .sidebar {
   padding: 28px 12px;
@@ -257,6 +257,7 @@ label {
   font-size: 13px;
   color: var(--muted-foreground);
   margin-bottom: 5px;
+  white-space: nowrap;
 }
 .nav-link.active {
   color: var(--primary);

@@ -19,7 +19,7 @@ import {
   Section,
 } from "@/components/marketplace-ui";
 import { useMarket } from "@/components/marketplace-provider";
-import { marketplaceQuery, money, sellerFee, validOffer, transferTax, normalizeSellPrice, canExtendConfirm as canExtend } from "@/lib/marketplace";
+import { marketplaceQuery, money, sellerFee, validOffer, transferTax, offerError, canExtendConfirm as canExtend } from "@/lib/marketplace";
 import { asset } from "@/lib/assets";
 import { listingImage } from "@/lib/listing-image";
 import { supabase } from "@/integrations/supabase/client";
@@ -345,26 +345,13 @@ export function SellScreen() {
         <div className="form-grid">
           <div className="form-field">
             <label htmlFor="price">Price in USD</label>
-            <input
+            <MoneyInput
               required
               id="price"
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
               pattern={"\\d{1,5}(\\.\\d{1,2})?"}
               title="A price from 0.01 to 10000 with up to 2 decimals"
               value={price}
-              onChange={(e) => {
-                const typed = e.target.value.replace(/[^0-9.]/g, "");
-                // A single extra keystroke past 2 decimals is ignored; pasted long values are rounded.
-                const extraDigit =
-                  typed.length === price.length + 1 &&
-                  typed.startsWith(price) &&
-                  (typed.split(".")[1]?.length ?? 0) > 2;
-                const next = extraDigit ? price : normalizeSellPrice(typed);
-                if (next !== e.target.value) e.target.value = next;
-                setPrice(next);
-              }}
+              onValueChange={setPrice}
               onBlur={() => {
                 if (price && Number.isFinite(Number(price))) {
                   setPrice((Math.round((Number(price) + Number.EPSILON) * 100) / 100).toFixed(2));
@@ -521,8 +508,11 @@ export function ListingScreen({ id }: { id: string }) {
               value={offer}
               onValueChange={setOffer}
               placeholder="Offer in USD"
+              aria-invalid={!!offerError(item.price_cents, offer)}
+              aria-describedby="offer-error"
             />
             <Button
+              disabled={!offer || !!offerError(item.price_cents, offer)}
               onClick={async () => {
                 const u = requireUser();
                 if (!u) return;
@@ -544,6 +534,11 @@ export function ListingScreen({ id }: { id: string }) {
               Send offer
             </Button>
           </div>
+          {offerError(item.price_cents, offer) && (
+            <p id="offer-error" role="alert" className="text-destructive text-xs mt-2">
+              {offerError(item.price_cents, offer)}
+            </p>
+          )}
         </Panel>
       )}
       <Panel featured>

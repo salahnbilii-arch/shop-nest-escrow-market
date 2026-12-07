@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sellerFee, transferTax, validOffer, rewardPeriod, normalizeSellPrice, competitionRanks } from "@/lib/marketplace";
+import { sellerFee, transferTax, validOffer, rewardPeriod, normalizeSellPrice, competitionRanks, typeMoney, offerError } from "@/lib/marketplace";
 describe("Muvasy money rules", () => {
   it("rounds the raw sell price 99.98999786376952 to exactly 99.99 at input", () => {
     expect(normalizeSellPrice("99.98999786376952")).toBe("99.99");
@@ -38,5 +38,20 @@ describe("confirm extension rule", () => {
   });
   it("allows at most 3 extensions", () => {
     expect(canExtendConfirm({ status: "sent", confirm_deadline: at(5), confirm_extensions: 3 }, now)).toBe(false);
+  });
+});
+
+describe("typed money entry", () => {
+  it("rounds the full typed value, keystroke by keystroke", () => {
+    expect(typeMoney("99.98999786376952")).toBe("99.99");
+    expect(typeMoney("99.99")).toBe("99.99");
+    expect(typeMoney("50")).toBe("50");
+    expect(typeMoney("12.344")).toBe("12.34");
+  });
+  it("blocks offers outside 40–100% of the price", () => {
+    expect(offerError(3499, "99.99")).toBe("Offer must be between $14.00 and $34.99");
+    expect(offerError(3499, "13.99")).not.toBeNull();
+    expect(offerError(3499, "14.00")).toBeNull();
+    expect(offerError(3499, "34.99")).toBeNull();
   });
 });

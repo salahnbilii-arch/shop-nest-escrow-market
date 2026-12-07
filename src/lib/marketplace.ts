@@ -34,6 +34,36 @@ export function normalizeSellPrice(value: string) {
     ? (Math.round((Number(value) + Number.EPSILON) * 100) / 100).toFixed(2)
     : value;
 }
+/**
+ * Next state of a money field. `raw` keeps every typed digit so keystroke entry
+ * rounds the full typed number once (99.98999… → 99.99), exactly like a paste.
+ */
+export function nextMoneyEntry(prev: { raw: string; shown: string }, input: string) {
+  const clean = (v: string) => {
+    const digits = v.replace(/[^0-9.]/g, "");
+    const dot = digits.indexOf(".");
+    return dot < 0 ? digits : digits.slice(0, dot + 1) + digits.slice(dot + 1).replace(/\./g, "");
+  };
+  const typed = clean(input);
+  const appended =
+    typed.length === prev.shown.length + 1 &&
+    typed.startsWith(prev.shown) &&
+    normalizeSellPrice(prev.raw) === prev.shown;
+  const raw = appended ? clean(prev.raw + typed.slice(-1)) : typed;
+  return { raw, shown: normalizeSellPrice(raw) };
+}
+export function typeMoney(keys: string) {
+  let state = { raw: "", shown: "" };
+  for (const k of keys) state = nextMoneyEntry(state, state.shown + k);
+  return state.shown;
+}
+export function offerError(priceCents: number, value: string) {
+  if (!value) return null;
+  const cents = Math.round(Number(value) * 100);
+  return validOffer(priceCents, cents)
+    ? null
+    : `Offer must be between ${money(Math.ceil(priceCents * 0.4))} and ${money(priceCents)}`;
+}
 export function transferTax(cents: number) {
   return Math.ceil(cents * 0.1);
 }

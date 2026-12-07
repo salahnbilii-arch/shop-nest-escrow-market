@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Gamepad2,
   Gift,
+  Package,
   Home,
   MessageCircle,
   PanelLeftClose,
@@ -147,6 +148,7 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
               { label: "Leaderboard", to: "/leaderboard" as const, icon: Trophy },
               { label: "Creators", to: "/creators" as const, icon: Users },
               { label: "Sell an Item", to: "/sell" as const, icon: Plus },
+              { label: "My Orders", to: "/orders" as const, icon: Package },
               { label: "Your Cart", to: "/cart" as const, icon: ShoppingCart },
               { label: "Customize Shop", to: "/customize" as const, icon: Palette },
             ].map((n) => {
@@ -175,6 +177,7 @@ export function MarketplaceShell({ children }: { children: ReactNode }) {
             <Link to="/terms">Terms</Link>
             <Link to="/help">Help</Link>
             <Link to="/creators">Creators</Link>
+            <Link to="/orders">Orders</Link>
             <Link to="/values">Values</Link>
             <Link to="/gift-rain">
               <Gift size={12} /> Gift Rain

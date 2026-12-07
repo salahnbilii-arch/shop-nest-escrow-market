@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState, useEffect, type ReactNode, type InputHTMLAttributes } from "react";
-import { normalizeSellPrice } from "@/lib/marketplace";
+import { useState, useEffect, useRef, type ReactNode, type InputHTMLAttributes } from "react";
+import { nextMoneyEntry } from "@/lib/marketplace";
 import {
   ArrowDown,
   ArrowRight,
@@ -525,6 +525,7 @@ export function MoneyInput({
   value: string;
   onValueChange: (v: string) => void;
 }) {
+  const raw = useRef(value);
   return (
     <input
       {...rest}
@@ -533,9 +534,10 @@ export function MoneyInput({
       autoComplete="off"
       value={value}
       onChange={(e) => {
-        const next = normalizeSellPrice(e.target.value.replace(/[^0-9.]/g, ""));
-        if (next !== e.target.value) e.target.value = next;
-        onValueChange(next);
+        const next = nextMoneyEntry({ raw: raw.current, shown: value }, e.target.value);
+        raw.current = next.raw;
+        if (next.shown !== e.target.value) e.target.value = next.shown;
+        onValueChange(next.shown);
       }}
     />
   );
